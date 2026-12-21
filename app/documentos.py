@@ -18,7 +18,7 @@ class ErrorDocumento(Exception):
 def extraer_contenido(nombre_archivo: str, contenido: bytes) -> str:
     """
     Extrae texto de documentos PDF y Word (.docx).
-    Devuelve el contenido preparado para enviarlo a Gemini.
+    Devuelve el contenido preparado para el análisis con IA.
     """
 
     if not contenido:

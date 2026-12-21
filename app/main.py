@@ -1,7 +1,7 @@
 
 from contextlib import asynccontextmanager
 from pathlib import Path
-
+import logging
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import OAuth2PasswordRequestForm
@@ -38,7 +38,7 @@ from .security import (
     require_roles,
     verify_password,
 )
-
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -821,6 +821,7 @@ def preparar_datos_documento(datos: dict) -> dict:
 
 # ===================== Inteligencia Artificial documental =====================
 
+
 @app.post(
     "/documentos/analizar",
     tags=["Inteligencia Artificial"],
@@ -831,66 +832,61 @@ def analizar_documento_api(
     usuario: Usuario = Depends(get_current_user),
 ):
     nombre = archivo.filename or ""
-
     extension = Path(nombre).suffix.lower()
 
     if extension not in (".pdf", ".docx"):
         raise HTTPException(
-            415,
-            "Formato no permitido. Sube un archivo PDF o DOCX.",
+            status_code=415,
+            detail="Formato no permitido. Sube un archivo PDF o DOCX.",
         )
 
-    contenido = archivo.file.read(
-        10 * 1024 * 1024 + 1
-    )
+    contenido = archivo.file.read(10 * 1024 * 1024 + 1)
 
     if len(contenido) > 10 * 1024 * 1024:
         raise HTTPException(
-            413,
-            "El documento supera el límite de 10 MB.",
+            status_code=413,
+            detail="El documento supera el límite de 10 MB.",
         )
 
     if not contenido:
         raise HTTPException(
-            422,
-            "El documento está vacío.",
+            status_code=422,
+            detail="El documento está vacío.",
         )
 
-    # Extraer texto
+    # Extraer texto del documento
     try:
-        texto = extraer_contenido(
-            nombre,
-            contenido,
-        )
+        texto = extraer_contenido(nombre, contenido)
     except ErrorDocumento as e:
         raise HTTPException(
-            422,
-            str(e),
-        )
+            status_code=422,
+            detail=str(e),
+        ) from e
 
-        # Analizar con Gemini
+    # Analizar el contenido mediante Groq
     try:
         extraccion = analizar_documento(texto)
 
     except ErrorIA as e:
-        if "saturado" in str(e):
-            raise HTTPException(503, str(e)) from e
         raise HTTPException(
-            502,
-            "No se pudo completar el análisis con Gemini.",
+            status_code=503,
+            detail=str(e),
+        ) from e
+
+    except Exception as e:
+        logger.exception("Error inesperado al analizar documento")
+        raise HTTPException(
+            status_code=502,
+            detail="Ocurrió un error al procesar el documento con IA.",
         ) from e
 
     # Validar la información extraída
     try:
-        preparado = preparar_datos_documento(
-            extraccion
-        )
+        preparado = preparar_datos_documento(extraccion)
 
         return {
             "estado": "success",
-            "mensaje": (
-                "Documento procesado y datos validados correctamente."
-            ),
+            "mensaje": "Documento procesado y datos validados correctamente.",
             "resultados": {
                 "extraccion": extraccion,
                 "validacion": {
@@ -903,7 +899,6 @@ def analizar_documento_api(
         }
 
     except (ValueError, ValidationError) as e:
-
         errores = (
             e.errors()
             if isinstance(e, ValidationError)
@@ -912,9 +907,7 @@ def analizar_documento_api(
 
         return {
             "estado": "success",
-            "mensaje": (
-                "Documento leído, pero requiere revisión de los datos."
-            ),
+            "mensaje": "Documento leído, pero requiere revisión de los datos.",
             "resultados": {
                 "extraccion": extraccion,
                 "validacion": {
@@ -925,7 +918,6 @@ def analizar_documento_api(
                 "requiere_confirmacion": True,
             },
         }
-
 
 # ===================== Archivos estáticos =====================
 

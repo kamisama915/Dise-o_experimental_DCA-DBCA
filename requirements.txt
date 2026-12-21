@@ -17,3 +17,4 @@ pymupdf
 python-docx
 psycopg2-binary
 psycopg[binary]
+groq
