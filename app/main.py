@@ -826,7 +826,7 @@ def preparar_datos_documento(datos: dict) -> dict:
     tags=["Inteligencia Artificial"],
     summary="Extraer y validar datos experimentales de un documento",
 )
-async def analizar_documento_api(
+def analizar_documento_api(
     archivo: UploadFile = File(...),
     usuario: Usuario = Depends(get_current_user),
 ):
@@ -840,7 +840,7 @@ async def analizar_documento_api(
             "Formato no permitido. Sube un archivo PDF o DOCX.",
         )
 
-    contenido = await archivo.read(
+    contenido = archivo.file.read(
         10 * 1024 * 1024 + 1
     )
 

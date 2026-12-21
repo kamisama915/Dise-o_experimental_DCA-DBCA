@@ -39,7 +39,8 @@ def obtener_cliente():
             "No se ha configurado GEMINI_API_KEY en el archivo .env."
         )
 
-    return genai.Client(api_key=API_KEY)
+    # Límite de espera en milisegundos: evita que una consulta quede colgada
+    return genai.Client(api_key=API_KEY, http_options={"timeout": 90_000})
 
 
 def consultar_gemini(prompt: str) -> str:
