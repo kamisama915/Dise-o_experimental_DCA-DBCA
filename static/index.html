@@ -694,7 +694,28 @@ body {
         <button id="btnRun">Ejecutar análisis</button>
       </div>
       <div id="anMsg"></div>
+        </div>
+
+    <!-- Datos utilizados en el análisis -->
+    <div id="datosAnalisis" class="card hidden">
+      <div class="actions" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Datos utilizados en el análisis</h2>
+        <span class="pill si">Análisis ejecutado</span>
+      </div>
+
+      <p class="hint">
+        Estos son los datos que se utilizaron para realizar los cálculos estadísticos.
+      </p>
+
+      <div id="datosResumen"></div>
+      <div id="datosTabla"></div>
+
+      <div class="actions">
+        <button type="button" id="btnNuevo">Nuevo análisis</button>
+      </div>
     </div>
+
+    <!-- Resultados estadísticos -->
     <div id="resultado"></div>
   </div>
 
@@ -902,6 +923,83 @@ document.querySelectorAll(".opt").forEach(b => b.onclick = () => usarEjemplo(EJE
 $("#ejemplos").onchange = e => usarEjemplo(+e.target.value);
 $("#btnEj").onclick = () => usarEjemplo(+$("#ejemplos").value);
 $("#btnAdd").onclick = () => agregarFila();
+// ---------- datos utilizados en el análisis ----------
+function mostrarDatosUtilizados(tipo, cuerpo) {
+  const esDBCA = tipo === "DBCA";
+  const tratamientos = cuerpo.tratamientos || [];
+
+  const total = tratamientos.reduce(
+    (suma, t) => suma + t.valores.length,
+    0
+  );
+
+  // Información general del análisis
+  const bloques = esDBCA
+    ? (cuerpo.bloques || tratamientos[0].valores.map((_, i) => `Bloque ${i + 1}`))
+    : [];
+
+  $("#datosResumen").innerHTML = `
+    <div class="grid3">
+      <div class="stat">
+        <small>Diseño experimental</small>
+        <b>${esDBCA ? "DBCA" : "DCA"}</b>
+      </div>
+
+      <div class="stat">
+        <small>Nivel de significancia (α)</small>
+        <b>${fmt(cuerpo.alpha, 3)}</b>
+      </div>
+
+      <div class="stat">
+        <small>Número de tratamientos</small>
+        <b>${tratamientos.length}</b>
+      </div>
+
+      <div class="stat">
+        <small>Total de observaciones</small>
+        <b>${total}</b>
+      </div>
+
+      ${esDBCA ? `
+        <div class="stat">
+          <small>Número de bloques</small>
+          <b>${bloques.length}</b>
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  // Columnas de observaciones
+  const cabeceras = [
+    "Tratamiento",
+    ...bloques.length
+      ? bloques.map(b => esc(b))
+      : Array.from(
+          {length: Math.max(...tratamientos.map(t => t.valores.length))},
+          (_, i) => `Observación ${i + 1}`
+        ),
+    "Media"
+  ];
+
+  // Filas de datos
+  const filas = tratamientos.map(t => {
+    const media = t.valores.reduce((a, b) => a + b, 0) / t.valores.length;
+
+    return [
+      esc(t.nombre),
+      ...Array.from(
+        {length: cabeceras.length - 2},
+        (_, i) => i < t.valores.length ? fmt(t.valores[i], 3) : "–"
+      ),
+      fmt(media, 3)
+    ];
+  });
+
+  $("#datosTabla").innerHTML = `
+    <h3>Observaciones registradas</h3>
+    ${tabla(cabeceras, filas)}
+  `;
+}
 $("#btnPegar").onclick = () => {
   const filas = $("#pegar").value.split(/\r?\n/).map(l => l.split(/\t|;/).map(s => s.trim()).filter(Boolean)).filter(a => a.length > 1);
   if (!filas.length) return mostrar("#anMsg", "err", "No se encontraron filas con nombre y valores");
@@ -933,9 +1031,35 @@ $("#btnRun").onclick = async () => {
   const b = $("#btnRun"); b.disabled = true; b.innerHTML = '<span class="spin"></span>Procesando…';
   mostrar("#anMsg", "ok", "Procesando. Si el servidor llevaba un rato sin uso, la primera consulta puede demorar hasta un minuto.");
   try {
-    const d = await api("/analisis/" + (dbca ? "dbca" : "dca"), {method: "POST", json: cuerpo});
-    mostrar("#anMsg", "ok", d.mensaje); mostrarResultado("#resultado", dbca ? "DBCA" : "DCA", d.resultados, d.resultados.id_analisis, d);
-    $("#resultado").scrollIntoView({behavior: "smooth", block: "start"});
+        const d = await api(
+      "/analisis/" + (dbca ? "dbca" : "dca"),
+      {method: "POST", json: cuerpo}
+    );
+
+    // Mostrar los datos que realmente se enviaron
+    mostrarDatosUtilizados(dbca ? "DBCA" : "DCA", cuerpo);
+
+    // Ocultar formulario y mostrar datos utilizados
+    $("#anForm").classList.add("hidden");
+    $("#datosAnalisis").classList.remove("hidden");
+
+    // Limpiar mensaje del formulario
+    mostrar("#anMsg", "", "");
+
+    // Mostrar los resultados estadísticos existentes
+    mostrarResultado(
+      "#resultado",
+      dbca ? "DBCA" : "DCA",
+      d.resultados,
+      d.resultados.id_analisis,
+      d
+    );
+
+    // Desplazarse al inicio de los datos utilizados
+    $("#datosAnalisis").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   } catch (e) { $("#resultado").innerHTML = ""; mostrarError("#anMsg", e); }
   finally { b.disabled = false; b.textContent = "Ejecutar análisis"; }
 };
@@ -1221,6 +1345,42 @@ $("#archivoIA").onchange = e => subirIA(e.target.files[0]);
 ["dragenter", "dragover"].forEach(ev => dropIA.addEventListener(ev, e => { e.preventDefault(); dropIA.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => dropIA.addEventListener(ev, e => { e.preventDefault(); dropIA.classList.remove("over"); }));
 dropIA.addEventListener("drop", e => subirIA(e.dataTransfer.files[0]));
+// ---------- iniciar un nuevo análisis ----------
+$("#btnNuevo").onclick = () => {
+
+  // Mostrar nuevamente el formulario
+  $("#anForm").classList.remove("hidden");
+
+  // Ocultar los datos del análisis anterior
+  $("#datosAnalisis").classList.add("hidden");
+
+  // Limpiar los resultados anteriores
+  $("#resultado").innerHTML = "";
+  $("#datosResumen").innerHTML = "";
+  $("#datosTabla").innerHTML = "";
+
+  // Limpiar mensajes
+  mostrar("#anMsg", "", "");
+  mostrar("#iaMsg", "", "");
+
+  // Limpiar archivos y datos pegados
+  $("#archivo").value = "";
+  $("#archivoIA").value = "";
+  $("#pegar").value = "";
+
+  // Limpiar panel de IA
+  $("#iaPanel").innerHTML = "";
+  propuestaIA = null;
+
+  // Cargar nuevamente el primer ejemplo
+  usarEjemplo(0);
+
+  // Volver al formulario
+  $("#anForm").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+};
 
 usarEjemplo(0);
 vista();
