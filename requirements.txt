@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0
+pymysql
+cryptography
+certifi
+pydantic>=2
+numpy
+scipy
+openpyxl
+pyjwt
+bcrypt
+python-multipart
+python-dotenv

@@ -1,0 +1,21 @@
+# Entorno virtual
+.venv/
+venv/
+env/
+
+# Variables privadas
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Archivos temporales
+*.log
+.pytest_cache/
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3

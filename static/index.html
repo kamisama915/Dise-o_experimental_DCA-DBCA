@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseño experimental: DCA y DBCA</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6fc;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#e3e8f2;--soft:#f7f9fd;
+--p:#0fa68a;--p2:#0b7a66;--pl:#dff7f1;--c:#ff6b57;--cl:#ffe9e5;--y:#ffb703;--yl:#fff4d1;--v:#7b61ff;--vl:#ece8ff;--b:#2f9bff;--bl:#e1f0ff;--sh:0 6px 20px #1d24331a}
+[data-theme=dark]{color-scheme:dark;--bg:#12161f;--card:#1b2130;--ink:#e8ecf5;--mute:#9aa6bd;--line:#2c3447;--soft:#222a3c;--pl:#0f3a33;--cl:#43211d;--yl:#41330c;--vl:#2a2550;--bl:#12304d;--sh:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Nunito,"Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0 0 .5rem}h1{font-size:1.4rem;color:#fff}h2{font-size:1.25rem}h3{font-size:1.02rem;margin-top:1.1rem}
+header{background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(120deg,#0b7a66,#5b4bd8);background-size:30px 30px,30px 30px,auto;color:#fff;padding:1rem 1.25rem;display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:.7rem;align-items:center}.logo{font-size:1.8rem;background:#ffffff26;border-radius:14px;width:48px;height:48px;display:grid;place-items:center}.brand small{opacity:.85}
+.tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.chip{background:#ffffff2e;border-radius:999px;padding:.15rem .8rem;font-weight:700}.badge{background:var(--y);color:#3d2c00;border-radius:999px;padding:.1rem .7rem;font-size:.8rem;font-weight:800}
+main{max-width:1020px;margin:1.2rem auto;padding:0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--p);border-radius:16px;padding:1.2rem;margin-bottom:1rem;box-shadow:var(--sh)}
+.card.v{border-top-color:var(--v)}.card.c{border-top-color:var(--c)}.card.y{border-top-color:var(--y)}.card.b{border-top-color:var(--b)}
+.narrow{max-width:420px;margin:2rem auto}.hero{text-align:center;max-width:520px;margin:2rem auto 0}.hero p{color:var(--mute)}
+.feat{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin:.6rem 0}.feat span{border-radius:999px;padding:.15rem .8rem;font-weight:700;font-size:.85rem}
+.feat span:nth-child(1){background:var(--pl);color:var(--p2)}.feat span:nth-child(2){background:var(--vl);color:var(--v)}.feat span:nth-child(3){background:var(--yl);color:#9a6b00}.feat span:nth-child(4){background:var(--cl);color:var(--c)}
+label{display:block;font-weight:700;margin:.7rem 0 .2rem}
+input,select,textarea{width:100%;padding:.55rem .7rem;border:2px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p)}button:focus-visible,.tip:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+button,.btnlink{font:inherit;cursor:pointer;border:2px solid var(--p);background:var(--p);color:#fff;padding:.5rem 1.1rem;border-radius:999px;font-weight:800;transition:transform .12s,box-shadow .12s,background .15s;text-decoration:none;display:inline-block}
+button:hover{background:var(--p2);box-shadow:0 4px 12px #0fa68a55;transform:translateY(-1px)}button:active{transform:scale(.97)}button:disabled{opacity:.6;cursor:wait}
+button.sec{background:transparent;color:var(--p)}button.sec:hover{background:var(--pl);box-shadow:none}
+button.del{background:transparent;color:var(--c);border-color:var(--c)}button.del:hover{background:var(--cl);box-shadow:none}
+button.sm,.btnlink.sm{padding:.2rem .75rem;font-size:.85rem}
+.ghost{background:#ffffff1f;border-color:#ffffff40;color:#fff}.ghost:hover{background:#ffffff40;box-shadow:none}
+.tabs,.st{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem}
+.tabs button,.st button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button:hover,.st button:hover{background:var(--soft);box-shadow:none}
+.tabs button.on{background:var(--v);border-color:var(--v);color:#fff}.st button.on{background:var(--p);border-color:var(--p);color:#fff}.st button{padding:.3rem .9rem;font-size:.9rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;text-align:left;padding:.8rem 1rem}.opt:hover{background:var(--soft);box-shadow:none}
+.opt.on[data-d=dca]{border-color:var(--p);background:var(--pl);color:var(--ink)}.opt.on[data-d=dbca]{border-color:var(--v);background:var(--vl);color:var(--ink)}
+.opt b{display:block}.opt span{font-weight:400;color:var(--mute);font-size:.88rem}
+.row{display:grid;grid-template-columns:1fr 2fr auto;gap:.5rem;margin-bottom:.45rem}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+.msg{padding:.7rem .9rem;border-radius:12px;margin-top:.8rem}.msg.err{background:var(--cl);border-left:5px solid var(--c)}.msg.ok{background:var(--pl);border-left:5px solid var(--p)}.msg ul{margin:.3rem 0 0 1.1rem;padding:0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px;margin-right:.4rem}@keyframes rot{to{transform:rotate(360deg)}}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:.4rem 0 1rem;font-size:.9rem}
+th,td{padding:.45rem .65rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{background:var(--vl);color:var(--ink);font-weight:800}td:not(:first-child){font-family:"JetBrains Mono",monospace;font-size:.84rem}tbody tr:hover{background:var(--soft)}
+tr.sig td{background:var(--yl);font-weight:700}
+.banner{padding:.9rem 1.1rem;border-radius:14px;font-weight:700;border-left:6px solid var(--p);background:var(--pl)}.banner.sig{border-color:var(--y);background:var(--yl)}
+.interp{list-style:none;padding:0;margin:.9rem 0}.interp li{padding:.35rem 0 .35rem 1.7rem;position:relative}.interp li::before{content:"";position:absolute;left:.4rem;top:.85em;width:.45rem;height:.45rem;border-radius:50%;background:var(--v)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin:1rem 0}
+.kpi{border-radius:14px;padding:.6rem .9rem;background:var(--pl)}.kpi:nth-child(2){background:var(--vl)}.kpi:nth-child(3){background:var(--yl)}.kpi:nth-child(4){background:var(--cl)}.kpi:nth-child(5){background:var(--bl)}
+.kpi small{color:var(--mute);font-weight:700}.kpi b{display:block;font-size:1.3rem;font-family:"JetBrains Mono",monospace}
+.pill{border-radius:999px;padding:.1rem .7rem;font-size:.8rem;font-weight:800;font-family:Nunito,sans-serif}.pill.si{background:var(--pl);color:var(--p2)}.pill.no{background:var(--cl);color:var(--c)}.pill.na{background:var(--soft);color:var(--mute)}.pill.g{background:var(--vl);color:var(--v)}
+.tip{border-bottom:2px dotted var(--v);cursor:help;position:relative}
+.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;left:0;top:125%;z-index:20;width:250px;white-space:normal;text-align:left;font:400 .8rem/1.4 Nunito,sans-serif;background:#1d2433;color:#fff;padding:.55rem .7rem;border-radius:10px;box-shadow:0 6px 16px #0004}
+.chart{width:100%;height:auto}.gr{stroke:var(--line)}.ax{font-size:11px;fill:var(--mute)}.val{font-size:12px;font-weight:800;fill:var(--ink)}.let{font-size:15px;font-weight:800;fill:var(--v)}
+.box{fill-opacity:.35;stroke-width:2}.bar{transform-box:fill-box;transform-origin:bottom;animation:up .7s cubic-bezier(.2,.8,.3,1)}@keyframes up{from{transform:scaleY(0)}}
+.sp{display:none}.sp.on{display:block;animation:fade .3s}@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+dl.glos dt{font-weight:800;margin-top:.8rem;color:var(--v)}dl.glos dd{margin:0}
+pre{background:#10151f;color:#b9f5e6;padding:1rem;border-radius:12px;overflow:auto;max-height:420px;font:.8rem/1.5 "JetBrains Mono",monospace}
+.stat{border-radius:16px;padding:.9rem 1rem;background:var(--pl)}.stat:nth-child(2){background:var(--vl)}.stat:nth-child(3){background:var(--yl)}.stat:nth-child(4){background:var(--cl)}.stat b{display:block;font:700 1.8rem Fraunces,serif}
+.hint{color:var(--mute);font-size:.85rem}.hidden{display:none}a{color:var(--p2);font-weight:700}
+details summary{cursor:pointer;color:var(--p2);font-weight:800;margin-top:.8rem}
+dialog{border:0;border-radius:18px;padding:1.4rem;width:min(420px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 50px #0006}dialog::backdrop{background:#0008}
+.drop{border:2px dashed var(--p);border-radius:16px;padding:1.1rem;text-align:center;background:var(--pl);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.drop:hover,.drop:focus-visible{background:var(--soft)}.drop.over{background:var(--vl);border-color:var(--v);transform:scale(1.01)}.drop.busy{opacity:.6;cursor:wait}.drop b{display:block;font-size:1.05rem}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}.chat-log{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0}
+.msgc{padding:.55rem .85rem;border-radius:14px;max-width:88%}.msgc.usuario{align-self:flex-end;background:var(--vl)}.msgc.asistente{align-self:flex-start;background:var(--pl)}
+.msgc.wait{opacity:.6;font-style:italic}.msgc.err{background:var(--cl)}.chat-box{display:flex;gap:.5rem;align-items:flex-end}.chat-box textarea{flex:1}
+.ia-tabla{font-size:.85rem}.warn{background:var(--yl);border-left:5px solid var(--y);border-radius:12px;padding:.6rem .9rem;margin:.5rem 0}.warn ul{margin:.2rem 0 0 1.1rem;padding:0}
+@media(max-width:640px){.row,.grid2,.opts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,.tabs,#anForm,.st,.noprint{display:none!important}.sp{display:block!important;break-inside:avoid}.card{box-shadow:none}}
+
+/* ===== Identidad visual: investigación y análisis experimental ===== */
+:root{
+ --bg:#f2f6f4;--card:#ffffff;--ink:#182b27;--mute:#647771;--line:#dfe9e4;--soft:#f6faf8;
+ --p:#16856b;--p2:#10634f;--pl:#e1f3ec;--c:#e87955;--cl:#fff0e9;--y:#e9ad42;--yl:#fff5dc;
+ --v:#536caa;--vl:#e9eef9;--b:#3d91a4;--bl:#e5f4f7;--sh:0 12px 32px rgba(28,62,49,.075)
+}
+[data-theme=dark]{--bg:#111b19;--card:#1b2925;--ink:#e8f1ed;--mute:#a2b7ae;--line:#30443d;--soft:#22332d;--pl:#183b30;--cl:#432b23;--yl:#44381e;--vl:#27334c;--bl:#1c3b43;--sh:0 12px 32px #0003}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(22,133,107,.08),transparent 32rem),radial-gradient(ellipse at 96% 18%,rgba(83,108,170,.07),transparent 30rem),var(--bg);font-size:15.5px}
+header{position:relative;isolation:isolate;box-shadow:0 5px 24px #183b3020;padding:1rem max(1.25rem,calc((100vw - 1160px)/2));background-image:linear-gradient(110deg,rgba(9,57,45,.96),rgba(20,103,81,.94) 55%,rgba(66,86,139,.92)),url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=80');background-size:cover;background-position:center 48%;}
+header:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.12;background-image:linear-gradient(30deg,transparent 48%,#fff 49%,transparent 50%),linear-gradient(120deg,transparent 48%,#fff 49%,transparent 50%);background-size:42px 42px}
+.brand{gap:.9rem}.logo{width:52px;height:52px;border:1px solid #ffffff45;background:#ffffff20;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0002}
+.brand h1{font-size:1.5rem;letter-spacing:.1px}.brand small{font-size:.88rem;color:#e3f3ed}
+main{max-width:1160px;margin:1.7rem auto;padding:0 1.15rem 3rem}
+.card{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:19px;padding:1.35rem;margin-bottom:1.15rem;box-shadow:var(--sh);transition:box-shadow .2s,border-color .2s}
+.card:hover{border-color:color-mix(in srgb,var(--p) 24%,var(--line))}
+.card.v,.card.c,.card.y,.card.b{border-top:1px solid var(--line)}
+h1,h2,h3{letter-spacing:-.25px}h2{font-size:1.42rem;color:var(--ink)}h3{font-size:1.08rem}
+.hero{max-width:none;margin:1rem auto 1.2rem;padding:2.4rem 2rem;border-radius:24px;overflow:hidden;position:relative;text-align:left;color:white;background:linear-gradient(90deg,rgba(9,48,39,.94),rgba(12,76,61,.82) 48%,rgba(12,76,61,.24)),url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85') center 52%/cover;box-shadow:0 18px 42px rgba(21,68,52,.18)}
+.hero:after{content:"";position:absolute;right:5%;bottom:-80px;width:250px;height:250px;border:1px solid #ffffff38;border-radius:50%;box-shadow:0 0 0 28px #ffffff0d,0 0 0 58px #ffffff0a;pointer-events:none}
+.hero h2{font:700 clamp(1.65rem,3vw,2.35rem)/1.15 Fraunces,Georgia,serif;color:#fff;max-width:680px;margin-bottom:.7rem}.hero p{color:#e4f1eb;max-width:650px;font-size:1.02rem;margin:.4rem 0 1rem}
+.feat{justify-content:flex-start;margin:.9rem 0 0}.feat span{background:#ffffff20!important;color:#fff!important;border:1px solid #ffffff3a;padding:.28rem .85rem;backdrop-filter:blur(5px)}
+.narrow{max-width:480px}.tabs{gap:.55rem;margin:0 0 1.15rem;padding:.55rem;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #183b300b}
+.tabs button{border:1px solid transparent;border-radius:11px;padding:.55rem 1rem}.tabs button.on{background:var(--p);border-color:var(--p);box-shadow:0 5px 14px #16856b30}
+button,.btnlink{border-radius:11px;border-width:1px;padding:.62rem 1.05rem;box-shadow:0 3px 9px #16856b15}
+button:hover{box-shadow:0 6px 15px #16856b28}button.sec{border:1px solid var(--line);background:var(--card);color:var(--p2)}button.del{border-width:1px}
+input,select,textarea{border:1px solid var(--line);border-radius:11px;padding:.68rem .8rem;background:var(--card)}input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px #16856b18}
+.opt{border-width:1px;border-radius:15px;padding:1rem 1.1rem}.opt.on[data-d=dca]{box-shadow:inset 0 0 0 1px var(--p)}.opt.on[data-d=dbca]{box-shadow:inset 0 0 0 1px var(--v)}
+.drop{border-width:1px;background:linear-gradient(135deg,var(--pl),var(--soft));border-radius:16px;padding:1.35rem}.drop b{color:var(--p2)}
+.kpi,.stat{border:1px solid var(--line);border-radius:15px;padding:.8rem 1rem}.kpi b{font-size:1.4rem}.banner{border-radius:14px}
+table{border:1px solid var(--line);border-radius:12px;overflow:hidden}th{background:var(--vl)}th,td{padding:.62rem .72rem}
+.msg{border-radius:13px}.pill{padding:.2rem .65rem}
+#saludo{color:var(--mute);font-size:.92rem;padding:.1rem .2rem}
+#vApp>.app-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(210px,.6fr);gap:1.5rem;align-items:center;position:relative;overflow:hidden;padding:1.6rem 1.8rem;margin:.2rem 0 1.1rem;border-radius:21px;color:white;background:linear-gradient(100deg,#123f34,#176c55 64%,#47638d);box-shadow:0 14px 34px #183b3020}
+.app-hero h2{color:#fff;font:700 clamp(1.35rem,2.5vw,1.85rem)/1.2 Fraunces,Georgia,serif;margin:0 0 .35rem}.app-hero p{color:#dcece5;margin:0;max-width:620px}.app-hero .hero-art{height:112px;border-radius:15px;background:url('https://images.unsplash.com/photo-1499529112087-3cb3b73cec95?auto=format&fit=crop&w=650&q=80') center/cover;box-shadow:inset 0 0 0 1px #ffffff4a,0 7px 20px #0002;position:relative}.app-hero .hero-art:after{content:"DCA  ·  DBCA  ·  ANOVA";position:absolute;right:10px;bottom:10px;padding:.28rem .55rem;border-radius:7px;background:#102f28c9;color:white;font-size:.72rem;font-weight:800;letter-spacing:.5px}
+@media(max-width:680px){.hero{padding:1.7rem 1.2rem;background-position:60% center}.hero:after{right:-100px}.app-hero{grid-template-columns:1fr!important}.app-hero .hero-art{height:95px}main{padding-left:.8rem;padding-right:.8rem}.card{padding:1rem}.tabs{overflow-x:auto;flex-wrap:nowrap}.tabs button{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+
+/* ==========================================================
+   REDISEÑO 02 · ESTACIÓN EXPERIMENTAL
+   Identidad editorial, contraste alto y estética de laboratorio
+   ========================================================== */
+:root{
+  --bg:#eef2f0; --card:#ffffff; --ink:#172b27; --mute:#657772;
+  --line:#dce7e2; --soft:#f4f8f6;
+  --p:#087f5b; --p2:#056044; --pl:#e0f4e9;
+  --c:#e16b48; --cl:#fff0e9; --y:#d99b25; --yl:#fff5dc;
+  --v:#465f9d; --vl:#e9eefb; --b:#268ba0; --bl:#e5f5f8;
+  --sh:0 18px 55px rgba(18,48,39,.09);
+}
+[data-theme=dark]{
+  --bg:#0c1514;--card:#14211e;--ink:#edf6f1;--mute:#a0b5ac;
+  --line:#293c35;--soft:#1a2b25;--pl:#183c2e;--cl:#432a23;
+  --yl:#40351d;--vl:#25314a;--bl:#193942;
+  --sh:0 18px 55px rgba(0,0,0,.25);
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 12% 4%,rgba(19,132,91,.11),transparent 32rem),
+    radial-gradient(ellipse at 94% 30%,rgba(59,101,154,.08),transparent 30rem),
+    linear-gradient(135deg,var(--bg),var(--soft));
+  font-family:"Nunito",system-ui,sans-serif;
+  letter-spacing:.01em;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(var(--mute) .65px,transparent .65px);
+  background-size:20px 20px;
+}
+header{
+  position:sticky;top:0;z-index:50;min-height:78px;
+  padding: .8rem max(1.5rem,calc((100vw - 1240px)/2));
+  background:linear-gradient(105deg,#0b3027 0%,#0d5942 58%,#203d4b 100%);
+  border-bottom:1px solid #ffffff20;box-shadow:0 12px 35px #09291e35;
+  background-image:linear-gradient(105deg,rgba(7,37,30,.97),rgba(10,78,56,.94) 58%,rgba(24,53,66,.95)),
+    url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=80");
+  background-size:cover;background-position:center 43%;
+}
+header:after{display:none}
+.brand{gap:1rem}
+.logo{
+  width:48px;height:48px;border-radius:15px;background:#d9f99d;
+  color:#123a2a;box-shadow:0 5px 20px #0002;border:0;
+}
+.logo svg rect{fill:#174a36}
+.brand h1{font:700 1.25rem/1.1 "Fraunces",Georgia,serif;letter-spacing:.01em}
+.brand small{display:block;margin-top:5px;color:#c8e5d7;font-size:.78rem;letter-spacing:.06em}
+.tools .chip{background:#ffffff18;border:1px solid #ffffff30;color:#fff}
+.tools .badge{background:#d9f99d;color:#21452e}
+main{max-width:1240px;padding:1.8rem 1.25rem 4rem;margin:auto}
+h1,h2,h3{letter-spacing:-.035em}
+h2{font-size:1.55rem;font-weight:700}
+h3{font-size:1.12rem}
+.card{
+  background:var(--card);border:1px solid var(--line)!important;border-radius:22px;
+  padding:1.55rem;box-shadow:var(--sh);margin-bottom:1.35rem;
+}
+.card:hover{transform:translateY(-1px);box-shadow:0 22px 60px rgba(18,48,39,.12)}
+.card.v,.card.c,.card.y,.card.b{border-left:4px solid var(--p)!important}
+.card.v{border-left-color:var(--v)!important}
+.card.c{border-left-color:var(--c)!important}
+.card.y{border-left-color:var(--y)!important}
+.card.b{border-left-color:var(--b)!important}
+
+/* Portada de acceso: composición editorial en dos columnas */
+#vLogin{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.75fr);
+  align-items:stretch;gap:1.5rem;margin:2.2rem auto;max-width:1120px;
+}
+#vLogin .hero{
+  min-height:520px;margin:0;padding:clamp(2rem,4vw,3.5rem);
+  display:flex;flex-direction:column;justify-content:flex-end;text-align:left;
+  border-radius:28px;overflow:hidden;position:relative;
+  background:
+   linear-gradient(180deg,rgba(7,32,26,.05) 0%,rgba(7,32,26,.45) 38%,rgba(7,32,26,.94) 100%),
+   url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=90") center/cover;
+  box-shadow:0 26px 65px #09291e30;
+}
+#vLogin .hero:before{
+  content:"INVESTIGACIÓN · EXPERIMENTACIÓN · EVIDENCIA";
+  position:absolute;top:2rem;left:2.2rem;color:#e0f2e9;
+  font-size:.7rem;font-weight:900;letter-spacing:.19em;
+  border:1px solid #ffffff60;border-radius:999px;padding:.55rem .9rem;
+  background:#09291e55;backdrop-filter:blur(8px);
+}
+#vLogin .hero:after{
+  content:"";position:absolute;right:-95px;top:90px;width:270px;height:270px;
+  border:1px solid #ffffff55;border-radius:50%;
+  box-shadow:0 0 0 24px #ffffff12,0 0 0 50px #ffffff0a;
+}
+#vLogin .hero h2{
+  color:#fff;max-width:650px;font:700 clamp(2.3rem,4.4vw,4.15rem)/1.02 "Fraunces",Georgia,serif;
+  margin:0 0 1rem;position:relative;z-index:1;
+}
+#vLogin .hero p{color:#e2eee8;font-size:1.05rem;max-width:520px;line-height:1.7;position:relative;z-index:1}
+#vLogin .feat{justify-content:flex-start;position:relative;z-index:1;margin-top:1rem}
+#vLogin .feat span{
+  background:#ffffff1c!important;color:#fff!important;border:1px solid #ffffff4d;
+  border-radius:9px;padding:.42rem .8rem;backdrop-filter:blur(7px);
+}
+#vLogin .card.narrow{
+  max-width:none;width:100%;margin:0;align-self:center;padding:2rem;
+  border-radius:25px;box-shadow:0 25px 65px rgba(20,52,41,.1);
+}
+#loginTitulo{font:700 1.8rem "Fraunces",Georgia,serif;margin-bottom:.3rem}
+#vLogin .card.narrow:before{
+  content:"ACCESO A LA PLATAFORMA";display:block;color:var(--p);
+  font-size:.68rem;font-weight:900;letter-spacing:.16em;margin-bottom:.9rem;
+}
+#vLogin label{margin-top:1.1rem}
+#vLogin input{padding:.85rem 1rem;border-radius:12px}
+#vLogin .actions{display:grid;grid-template-columns:1fr;gap:.65rem}
+#vLogin .actions button{width:100%;padding:.85rem 1rem}
+#vLogin .actions .sec{order:2}
+
+/* Zona de trabajo */
+#vApp .app-hero{
+  position:relative;overflow:hidden;display:grid;grid-template-columns:1.4fr .8fr;
+  align-items:center;gap:2rem;padding:2.2rem 2.4rem;margin:.2rem 0 1.25rem;
+  border-radius:26px;background:
+   linear-gradient(105deg,rgba(7,42,32,.97),rgba(11,88,62,.9) 58%,rgba(20,65,67,.68)),
+   url("https://images.unsplash.com/photo-1499529112087-3cb3b73cec95?auto=format&fit=crop&w=1500&q=85") center/cover;
+  box-shadow:0 20px 50px #0b392b2b;
+}
+#vApp .app-hero:after{
+  content:"";position:absolute;width:300px;height:300px;right:23%;top:-220px;
+  border:1px solid #ffffff38;border-radius:50%;box-shadow:0 0 0 30px #ffffff0c,0 0 0 65px #ffffff08;
+}
+.app-hero h2{font:700 clamp(1.8rem,3vw,2.65rem)/1.1 "Fraunces",Georgia,serif;color:#fff}
+.app-hero p{font-size:1rem;line-height:1.7;color:#d8ebe2;max-width:680px}
+.app-hero .hero-art{
+  height:160px;border-radius:18px;background:
+   linear-gradient(0deg,#0a382c22,#0a382c22),
+   url("https://images.unsplash.com/photo-1499529112087-3cb3b73cec95?auto=format&fit=crop&w=800&q=85") center/cover;
+  border:1px solid #ffffff70;box-shadow:0 12px 28px #0003;
+}
+.app-hero .hero-art:after{
+  content:"DCA  /  DBCA  /  ANOVA";font-size:.72rem;letter-spacing:.12em;
+  background:#092f25e8;border:1px solid #ffffff35;border-radius:8px;
+}
+#saludo{color:var(--mute);font-size:.9rem;padding:.2rem .25rem .8rem}
+.tabs{
+  position:sticky;top:78px;z-index:30;display:flex;gap:.45rem;flex-wrap:nowrap;
+  overflow-x:auto;padding:.6rem;margin:0 0 1.35rem;border:1px solid var(--line);
+  border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);
+  backdrop-filter:blur(14px);box-shadow:0 8px 25px #102b2010;
+}
+.tabs button{
+  white-space:nowrap;border:1px solid transparent;border-radius:10px;
+  padding:.7rem 1.05rem;background:transparent;color:var(--mute);box-shadow:none;
+}
+.tabs button.on{background:#0b7654;border-color:#0b7654;color:#fff;box-shadow:0 6px 16px #0b765433}
+.tabs button:hover:not(.on){background:var(--pl);color:var(--p2);transform:none}
+
+/* Formulario: jerarquía clara */
+#anForm{padding:clamp(1.1rem,2.5vw,2rem)}
+#anForm>h2{display:flex;align-items:center;gap:.7rem;margin-bottom:1.25rem}
+#anForm>h2:before{content:"01";font:800 .8rem "JetBrains Mono";color:#fff;background:var(--p);padding:.55rem .65rem;border-radius:9px}
+.opts{gap:1rem;margin:.7rem 0 1.4rem}
+.opt{
+  min-height:112px;padding:1.15rem 1.2rem;border-radius:16px;
+  background:var(--soft);border:1px solid var(--line);position:relative;
+}
+.opt:before{display:block;font-size:1.45rem;margin-bottom:.35rem}
+.opt[data-d=dca]:before{content:"◉";color:var(--p)}
+.opt[data-d=dbca]:before{content:"▦";color:var(--v)}
+.opt b{font-size:1rem}.opt span{display:block;line-height:1.5;margin-top:.25rem}
+.opt.on[data-d=dca]{border:2px solid var(--p);background:var(--pl)}
+.opt.on[data-d=dbca]{border:2px solid var(--v);background:var(--vl)}
+label{font-size:.9rem;color:var(--ink);margin:.9rem 0 .35rem}
+input,select,textarea{
+  border:1px solid var(--line);border-radius:11px;padding:.72rem .85rem;
+  background:var(--soft);transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 13%,transparent)}
+.row{gap:.7rem;margin:.6rem 0}
+details{
+  margin:1rem 0;padding:1rem 1.1rem;border:1px solid var(--line);
+  border-radius:15px;background:var(--soft);
+}
+details summary{margin:0;color:var(--p2);font-size:.95rem}
+details[open] summary{margin-bottom:.9rem}
+.drop{
+  border:1.5px dashed var(--p);border-radius:15px;padding:1.5rem;
+  background:var(--pl);color:var(--ink);
+}
+.drop b{font-size:1rem;margin-bottom:.3rem}
+.actions{gap:.65rem}
+button,.btnlink{
+  border:1px solid var(--p);border-radius:11px;padding:.72rem 1.1rem;
+  font-weight:800;box-shadow:0 5px 14px #087f5b20;
+}
+button:hover{transform:translateY(-2px);box-shadow:0 9px 20px #087f5b2b}
+button.sec{border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:none}
+button.sec:hover{background:var(--pl);border-color:var(--p);color:var(--p2)}
+button.del{box-shadow:none}
+#btnRun{background:linear-gradient(110deg,#087f5b,#159b70);padding:.82rem 1.5rem;font-size:1rem}
+#btnRun:before{content:"↗";margin-right:.5rem;font-size:1.1rem}
+
+/* Resultados, tablas y elementos analíticos */
+.kpi,.stat{border:1px solid var(--line);border-radius:15px;padding:.9rem 1rem}
+.kpi b{font-size:1.45rem}
+.kpi:nth-child(1){background:var(--pl)}
+.kpi:nth-child(2){background:var(--vl)}
+.kpi:nth-child(3){background:var(--yl)}
+.kpi:nth-child(4){background:var(--cl)}
+.kpi:nth-child(5){background:var(--bl)}
+.banner{border-radius:14px;padding:1rem 1.2rem}
+table{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{background:#e5f1eb;color:#174936;padding:.75rem .8rem}
+[data-theme=dark] th{background:#203b30;color:#d8eee2}
+td{padding:.65rem .8rem}
+tbody tr:nth-child(even){background:var(--soft)}
+tbody tr:hover{background:var(--pl)}
+pre{border:1px solid #293b35}
+dialog{border:1px solid var(--line);border-radius:22px}
+footer{color:var(--mute)}
+@media(max-width:850px){
+ #vLogin{grid-template-columns:1fr;max-width:650px;margin:1rem auto}
+ #vLogin .hero{min-height:390px}
+ #vLogin .card.narrow{max-width:100%}
+ #vApp .app-hero{grid-template-columns:1fr}
+ #vApp .app-hero .hero-art{height:130px}
+}
+@media(max-width:640px){
+ header{position:relative;padding:.8rem 1rem}
+ main{padding:1rem .8rem 2.5rem}
+ #vLogin .hero{min-height:360px;padding:1.6rem}
+ #vLogin .hero:before{left:1.5rem;top:1.5rem;font-size:.58rem}
+ #vLogin .hero h2{font-size:2.35rem}
+ #vLogin .card.narrow{padding:1.3rem}
+ #vApp .app-hero{padding:1.5rem;border-radius:19px}
+ .tabs{top:0}
+ .card{padding:1.05rem;border-radius:17px}
+ .opts,.grid2{grid-template-columns:1fr}
+ .opt{min-height:0}
+ .row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .card,button{transition:none}
+}
+/* Separación estricta entre inicio de sesión y aplicación */
+#vLogin.hidden,
+#vApp.hidden,
+#who.hidden {
+    display: none !important;
+}
+
+#vLogin:not(.hidden) {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+#vApp:not(.hidden) {
+    display: block;
+    width: 100%;
+}
+/* =================================
+   FONDO GENERAL - UNIVERSIDAD UNAP
+================================= */
+
+body {
+    background-image: url("/static/imagenes/fondo-unap.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+/* Paneles para mejorar la legibilidad */
+.card,
+.panel,
+.modal-content {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+/* Encabezados y textos */
+h1, h2, h3, h4 {
+    color: #17452f;
+}
+
+p, label, span {
+    text-shadow: none;
+}
+
+/* Campos de formulario */
+input,
+select,
+textarea {
+    background: rgba(255, 255, 255, 0.96);
+    color: #18352a;
+}
+
+/* Tablas */
+table {
+    background: rgba(255, 255, 255, 0.94);
+}
+
+/* Navegación */
+.tabs {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+/* MODO CLARO PERMANENTE */
+html,
+body {
+    color-scheme: light;
+}
+
+body {
+    color: #24352d;
+}
+/* Tema claro permanente */
+:root {
+    color-scheme: light;
+}
+
+html,
+body {
+    color-scheme: light;
+}
+
+/* =========================================
+   PANTALLA DE INICIO DE SESIÓN
+========================================= */
+
+#vLogin.login-page {
+    display: grid;
+    grid-template-columns: 1fr 0.85fr;
+    align-items: center;
+    gap: 30px;
+    min-height: 100vh;
+    width: 100%;
+    padding: 35px;
+    box-sizing: border-box;
+}
+
+/* Panel izquierdo con imagen */
+
+.login-visual {
+    position: relative;
+    min-height: 650px;
+
+    background-image: url("/static/imagenes/laboratorio-digital.jpg");
+
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: block;
+    padding: 0;
+}
+
+
+
+/* Etiquetas de funcionalidades */
+
+
+.login-visual .feat span {
+    background: rgba(255,255,255,.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,.3);
+    padding: 9px 16px;
+    border-radius: 25px;
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+}
+
+/* Panel derecho */
+
+.login-access {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 410px;
+    box-sizing: border-box;
+}
+
+.login-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    background: #e4f2e9;
+    border-radius: 16px;
+    font-size: 27px;
+    margin-bottom: 20px;
+}
+
+.login-card h2 {
+    color: #17452f;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.login-description {
+    color: #66736b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.login-card label {
+    display: block;
+    color: #294b39;
+    font-weight: 600;
+    margin: 16px 0 7px;
+}
+
+.login-card input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #d8e3dc;
+    border-radius: 10px;
+    background: #f9fbf9;
+    color: #18352a;
+    outline: none;
+}
+
+.login-card input:focus {
+    border-color: #27834e;
+    box-shadow: 0 0 0 3px rgba(39,131,78,.12);
+}
+
+.login-card .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.login-footer {
+    border-top: 1px solid #e7eee9;
+    margin-top: 28px;
+    padding-top: 18px;
+    text-align: center;
+    color: #819087;
+    font-size: 12px;
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 850px) {
+    #vLogin.login-page {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 20px;
+    }
+
+    .login-visual {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+
+    .login-access {
+        padding: 10px;
+    }
+}
+
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="2" width="9" height="9" rx="2" fill="#fff"/><rect x="15" y="2" width="9" height="9" rx="2" fill="#fff" opacity=".55"/><rect x="2" y="15" width="9" height="9" rx="2" fill="#fff" opacity=".55"/><rect x="15" y="15" width="9" height="9" rx="2" fill="#fff"/></svg></span><div><h1>Diseño experimental</h1><small>Laboratorio digital de análisis experimental · DCA / DBCA</small></div></div>
+  <div class="tools">
+    <span id="who" class="tools hidden"><span class="chip" id="whoName"></span><span class="badge" id="whoRol"></span>
+      <button class="ghost sm" id="btnCuenta">Mi cuenta</button><a class="btnlink ghost sm" href="/docs" target="_blank">Swagger</a><button class="ghost sm" id="btnSalir">Salir</button></span>
+    
+  </div>
+</header>
+
+<main>
+
+<section id="vLogin" class="login-page">
+
+  <!-- Panel visual -->
+  <div class="login-visual">
+  </div>
+
+  <!-- Panel de acceso -->
+  <div class="login-access">
+    <div class="card narrow login-card">
+
+      <div class="login-icon">📊</div>
+
+      <h2 id="loginTitulo">Iniciar sesión</h2>
+
+      <p class="login-description">
+        Ingresa tus credenciales para acceder a la plataforma.
+      </p>
+
+      <label for="lUser">Usuario</label>
+      <input id="lUser" autocomplete="username"
+             placeholder="Ingresa tu usuario">
+
+      <label for="lPass">Contraseña</label>
+      <input id="lPass" type="password"
+             autocomplete="current-password"
+             placeholder="Ingresa tu contraseña">
+
+      <div class="actions">
+        <button id="btnLogin">Iniciar sesión</button>
+        <button class="sec" id="btnModo">Crear cuenta</button>
+      </div>
+
+      <div id="loginMsg"></div>
+
+      <div class="login-footer">
+        Sistema de análisis estadístico experimental
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+
+<section id="vApp" class="hidden">
+  <div class="app-hero">
+    <div><h2>De los datos a la evidencia</h2><p>Analice sus experimentos, compare tratamientos y obtenga resultados estadísticos claros para sustentar sus decisiones.</p></div>
+    <div class="hero-art" role="img" aria-label="Campo agrícola como referencia de investigación experimental"></div>
+  </div>
+  <p id="saludo" style="font-weight:700;margin:0 0 .8rem"></p>
+  <div class="tabs">
+    <button data-tab="tAnalisis" class="on">Nuevo análisis</button>
+    <button data-tab="tHistorial">Historial</button>
+    <button data-tab="tGlosario">Glosario</button>
+    <button data-tab="tAdmin" id="tabAdmin" class="hidden">Administración</button>
+  </div>
+
+  <div id="tAnalisis">
+    <div class="card" id="anForm">
+      <h2>Datos del experimento</h2>
+      <div class="opts">
+        <button class="opt on" data-d="dca"><b>DCA · Completamente al azar</b><span>Los tratamientos se asignan al azar a unidades parecidas.</span></button>
+        <button class="opt" data-d="dbca"><b>DBCA · Bloques completos al azar</b><span>Se agrupa en bloques y cada tratamiento aparece en todos.</span></button>
+      </div>
+      <div class="grid2">
+        <div><label for="ejemplos">Ejemplos para practicar</label><select id="ejemplos"></select></div>
+        <div><label for="alpha">Nivel de significancia (<span class="tip" tabindex="0" data-tip="Probabilidad máxima de error tipo I que acepta. Lo habitual es 0.05.">α</span>)</label>
+          <input id="alpha" type="number" step="0.01" min="0.001" max="0.25" value="0.05"></div>
+      </div>
+      <div id="bloquesBox" class="hidden"><label for="bloques">Nombres de bloques (opcional)</label><input id="bloques" placeholder="B1, B2, B3, B4"></div>
+      <label>Tratamientos</label><p class="hint" id="ayuda"></p>
+      <div id="filas"></div>
+      <details open><summary>Cargar datos desde un archivo o desde Excel</summary>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Subir un archivo de datos">
+          <b>Arrastre aquí su archivo o haga clic para elegirlo</b>
+          <span class="hint">Formatos .xlsx, .csv o .txt, hasta 1 MB. Una fila por tratamiento: primero el nombre y después sus valores.</span></div>
+        <input type="file" id="archivo" accept=".xlsx,.xlsm,.csv,.tsv,.txt" hidden>
+        <p class="hint">Si no sabe cómo ordenar los datos, descargue la <a href="#" id="btnPlantilla">plantilla (.csv)</a>.</p>
+        <p class="hint">También puede pegar las filas copiadas desde Excel (nombre y valores separados por tabulación):</p>
+        <textarea id="pegar" rows="4"></textarea><div class="actions"><button class="sec sm" id="btnPegar">Cargar en la tabla</button></div></details>
+      <details><summary>Leer un documento con IA (PDF, Word, Excel, TXT)</summary>
+        <p class="hint">Suba un informe o una tabla y la IA intentará encontrar los tratamientos y los datos. Usted revisa lo que encontró antes de usarlo. La IA no hace ningún cálculo: el análisis lo hace el servidor.</p>
+        <label style="font-weight:400"><input type="checkbox" id="iaOk" style="width:auto"> Acepto que el texto del documento se envíe a Google (Gemini) para leerlo. Sé que la IA puede cometer errores.</label>
+        <div class="drop" id="dropIA" tabindex="0" role="button" aria-label="Subir un documento para analizar con IA" style="margin-top:.6rem">
+          <b>Arrastre aquí su documento o haga clic para elegirlo</b><span class="hint">PDF con texto, Word (.docx), Excel, CSV o TXT, hasta 5 MB.</span></div>
+        <input type="file" id="archivoIA" accept=".pdf,.docx,.xlsx,.xlsm,.csv,.tsv,.txt,.md" hidden>
+        <div id="iaMsg"></div><div id="iaPanel"></div></details>
+      <div class="actions">
+        <button class="sec" id="btnAdd">Agregar tratamiento</button><button class="sec" id="btnEj">Restablecer ejemplo</button>
+        <button id="btnRun">Ejecutar análisis</button>
+      </div>
+      <div id="anMsg"></div>
+    </div>
+    <div id="resultado"></div>
+  </div>
+
+  <div id="tHistorial" class="hidden card v"><h2>Historial de análisis</h2>
+    <div class="grid3"><div><label for="fTipo">Tipo</label><select id="fTipo"><option value="">Todos</option><option>DCA</option><option>DBCA</option></select></div>
+      <div id="fUserBox"><label for="fUser">Usuario</label><input id="fUser" placeholder="Buscar usuario"></div>
+      <div><label for="fDesde">Desde</label><input id="fDesde" type="date"></div><div><label for="fHasta">Hasta</label><input id="fHasta" type="date"></div></div>
+    <div id="histMsg"></div><div class="wrap" id="histTabla"></div><div id="histDetalle"></div></div>
+
+  <div id="tGlosario" class="hidden card b"><h2>Glosario de abreviaturas</h2><input id="busca" placeholder="Buscar (por ejemplo: GL)" aria-label="Buscar en el glosario"><div id="glosLista"></div></div>
+
+  <div id="tAdmin" class="hidden">
+    <div class="card y"><h2>Panel general</h2><div class="grid3" id="panel"></div><div id="panelTop"></div></div>
+    <div class="card c"><h2>Crear usuario</h2>
+      <div class="grid2"><div><label for="nUser">Usuario</label><input id="nUser"></div><div><label for="nPass">Contraseña (mínimo 8)</label><input id="nPass" type="password"></div></div>
+      <label for="nRol">Rol</label><select id="nRol"><option value="usuario">usuario</option><option value="administrador">administrador</option></select>
+      <div class="actions"><button id="btnCrearU">Crear usuario</button></div><div id="admMsg"></div></div>
+    <div class="card v"><h2>Usuarios</h2><div class="wrap" id="usrTabla"></div></div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlgCuenta"><h2>Mi cuenta</h2>
+  <label for="cActual">Contraseña actual</label><input id="cActual" type="password" autocomplete="current-password">
+  <label for="cNueva">Nueva contraseña (mínimo 8)</label><input id="cNueva" type="password" autocomplete="new-password">
+  <div id="cMsg"></div>
+  <div class="actions"><button id="btnCambiar">Cambiar contraseña</button><button class="sec" id="btnCerrarDlg">Cerrar</button></div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const TABS = ["tAnalisis", "tHistorial", "tGlosario", "tAdmin"];
+const COL = ["#0fa68a", "#7b61ff", "#ffb703", "#ff6b57", "#2f9bff", "#a3c83a"];
+let token = localStorage.getItem("token"), user = JSON.parse(localStorage.getItem("user") || "null");
+let modoRegistro = false, diseno = "dca", hist = [];
+
+
+
+// ---------- glosario ----------
+const GL = {
+  "GL": ["Grados de libertad", "Cantidad de datos que pueden variar libremente. Tratamientos: k − 1. Error: N − k (DCA) o (t − 1)(b − 1) (DBCA). Total: N − 1."],
+  "SC": ["Suma de cuadrados", "Mide cuánta variación hay en los datos. Se reparte entre tratamientos, bloques (si hay) y error."],
+  "CM": ["Cuadrado medio", "Suma de cuadrados dividida entre sus grados de libertad. Es una varianza."],
+  "F": ["Estadístico F", "Cuadrado medio de tratamientos entre cuadrado medio del error. Si es mucho mayor que 1, los tratamientos probablemente difieren."],
+  "p-valor": ["Valor p", "Probabilidad de ver un resultado así de extremo si H0 fuera cierta. Si es menor que α, se rechaza H0."],
+  "α": ["Nivel de significancia", "Probabilidad máxima de equivocarse al rechazar H0 que usted acepta. Lo habitual es 0.05."],
+  "H0": ["Hipótesis nula", "Todos los tratamientos tienen la misma media."],
+  "H1": ["Hipótesis alternativa", "Al menos un tratamiento tiene una media distinta."],
+  "R²": ["Coeficiente de determinación", "Proporción de la variación total explicada por el modelo (de 0 a 1)."],
+  "CV": ["Coeficiente de variación", "Desviación del error relativa a la media general, en %. Más bajo significa un experimento más preciso."],
+  "ER": ["Eficiencia relativa", "Cuántas veces más preciso es el DBCA frente a un DCA con los mismos datos. Mayor que 1 indica que agrupar en bloques valió la pena."],
+  "n": ["Tamaño de muestra", "Cantidad de observaciones del tratamiento."],
+  "Desv. est.": ["Desviación estándar", "Dispersión de los datos de un tratamiento alrededor de su media."],
+  "Q1": ["Primer cuartil", "El 25 % de los datos queda por debajo de este valor."],
+  "Mediana": ["Mediana", "Valor central: la mitad de los datos queda por debajo."],
+  "Q3": ["Tercer cuartil", "El 75 % de los datos queda por debajo de este valor."],
+  "Grupo": ["Letras de Tukey", "Tratamientos que comparten una letra no difieren significativamente. Letras distintas indican diferencia."],
+  "EE": ["Error estándar", "Incertidumbre de la diferencia entre dos medias."],
+  "q": ["Estadístico q", "Diferencia entre dos medias dividida entre su error estándar, en la escala del rango estudentizado de Tukey."],
+  "HSD": ["Diferencia honestamente significativa", "Diferencia mínima entre dos medias para considerarlas distintas según Tukey."],
+  "Tukey": ["Prueba de Tukey", "Compara todos los pares de tratamientos controlando el error global. Se usa después de un ANOVA significativo."],
+  "Shapiro-Wilk": ["Prueba de normalidad", "Revisa si los residuos siguen una distribución normal. p mayor que α indica que se cumple."],
+  "Levene": ["Prueba de homogeneidad", "Revisa si los tratamientos tienen varianzas parecidas. p mayor que α indica que se cumple."],
+  "DCA": ["Diseño completamente al azar", "Los tratamientos se asignan al azar a unidades experimentales homogéneas."],
+  "DBCA": ["Diseño de bloques completos al azar", "Las unidades se agrupan en bloques y cada tratamiento aparece una vez en cada bloque."],
+  "N, k, t, b": ["Símbolos del diseño", "N: total de observaciones. k o t: número de tratamientos. b: número de bloques."]
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T = (k, txt) => `<span class="tip" tabindex="0" data-tip="${esc(GL[k][0] + ": " + GL[k][1])}">${esc(txt || k)}</span>`;
+const glosario = (f = "") => "<dl class='glos'>" + Object.entries(GL).filter(([k, v]) => (k + v[0] + v[1]).toLowerCase().includes(f.toLowerCase()))
+  .map(([k, v]) => `<dt>${esc(k)} · ${esc(v[0])}</dt><dd>${esc(v[1])}</dd>`).join("") + "</dl>";
+
+// ---------- utilidades ----------
+const fmt = (x, d = 4) => x == null ? "–" : Number(x).toFixed(d);
+const fmtP = p => p == null ? "–" : p < 0.0001 ? "< 0.0001" : Number(p).toFixed(4);
+const fecha = f => f ? new Date(/Z|[+-]\d\d:?\d\d$/.test(f) ? f : f + "Z") : null;
+const pill = v => v == null ? '<span class="pill na">n/d</span>' : v ? '<span class="pill si">Sí</span>' : '<span class="pill no">No</span>';
+async function api(path, o = {}) {
+  const headers = {};
+  if (token) headers.Authorization = "Bearer " + token;
+  const init = {method: o.method || "GET", headers};
+  if (o.json) { headers["Content-Type"] = "application/json"; init.body = JSON.stringify(o.json); }
+  if (o.form) init.body = o.form;
+  let r;
+  try { r = await fetch(path, init); } catch { throw {mensaje: "No se pudo conectar con el servidor", errores: []}; }
+  let d = {}; try { d = await r.json(); } catch {}
+  if (r.status === 401 && token && path !== "/login") salir();
+  if (!r.ok) throw {mensaje: d.mensaje || "Error inesperado", errores: d.errores || []};
+  return d;
+}
+function mostrar(el, tipo, texto, errores = []) {
+  const li = errores.map(e => `<li><b>${esc(e.campo)}</b>: ${esc(e.detalle)}</li>`).join("");
+  $(el).innerHTML = texto ? `<div class="msg ${tipo}" role="alert">${esc(texto)}${li ? `<ul>${li}</ul>` : ""}</div>` : "";
+}
+const mostrarError = (el, e) => mostrar(el, "err", e.mensaje || "Error", e.errores || []);
+
+// ---------- pestañas y sesión ----------
+function irAPestana(id) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  TABS.forEach(t => $("#" + t).classList.toggle("hidden", t !== id));
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  irAPestana(b.dataset.tab);
+  if (b.dataset.tab === "tHistorial") cargarHistorial();
+  if (b.dataset.tab === "tAdmin") { cargarPanel(); cargarUsuarios(); }
+  if (b.dataset.tab === "tGlosario") $("#glosLista").innerHTML = glosario($("#busca").value);
+});
+$("#busca").oninput = e => { $("#glosLista").innerHTML = glosario(e.target.value); };
+function vista() {
+  const dentro = !!token && !!user;
+
+  // Separar completamente las dos pantallas
+  const login = $("#vLogin");
+  const aplicacion = $("#vApp");
+  const usuario = $("#who");
+
+  login.classList.toggle("hidden", dentro);
+  aplicacion.classList.toggle("hidden", !dentro);
+  usuario.classList.toggle("hidden", !dentro);
+
+  if (dentro) {
+    $("#whoName").textContent = user.username;
+    $("#whoRol").textContent = user.rol;
+
+    $("#saludo").textContent =
+      `Sesión iniciada como ${user.username}. Elija el diseño, cargue los datos y ejecute el análisis.`;
+
+    $("#tabAdmin").classList.toggle(
+      "hidden",
+      user.rol !== "administrador"
+    );
+
+    $("#fUserBox").classList.toggle(
+      "hidden",
+      user.rol !== "administrador"
+    );
+
+    irAPestana("tAnalisis");
+  }
+}
+function salir() {
+  token = null; user = null; localStorage.removeItem("token"); localStorage.removeItem("user");
+  ["#resultado", "#histTabla", "#histDetalle", "#usrTabla", "#panel", "#panelTop", "#anMsg", "#histMsg", "#admMsg"].forEach(s => { $(s).innerHTML = ""; });
+  hist = []; vista();
+}
+$("#btnSalir").onclick = salir;
+$("#btnModo").onclick = () => {
+  modoRegistro = !modoRegistro;
+  $("#loginTitulo").textContent = modoRegistro ? "Crear cuenta" : "Iniciar sesión";
+  $("#btnLogin").textContent = modoRegistro ? "Registrarme" : "Iniciar sesión";
+  $("#btnModo").textContent = modoRegistro ? "Ya tengo cuenta" : "Crear cuenta";
+  mostrar("#loginMsg", "", "");
+};
+$("#btnLogin").onclick = async () => {
+  const username = $("#lUser").value.trim(), password = $("#lPass").value;
+  if (!username || !password) return mostrar("#loginMsg", "err", "Ingrese usuario y contraseña");
+  const b = $("#btnLogin"); b.disabled = true; b.innerHTML = '<span class="spin"></span>Conectando…';
+  try {
+    if (modoRegistro) { await api("/registro", {method: "POST", json: {username, password}}); $("#btnModo").click(); mostrar("#loginMsg", "ok", "Cuenta creada. Ahora inicie sesión."); return; }
+    const d = await api("/login", {method: "POST", form: new URLSearchParams({username, password})});
+    token = d.access_token; user = d.resultados.usuario;
+    localStorage.setItem("token", token); localStorage.setItem("user", JSON.stringify(user));
+    $("#lPass").value = ""; mostrar("#loginMsg", "", ""); vista();
+  } catch (e) { mostrarError("#loginMsg", e); }
+  finally { b.disabled = false; b.textContent = modoRegistro ? "Registrarme" : "Iniciar sesión"; }
+};
+$("#lPass").addEventListener("keydown", e => { if (e.key === "Enter") $("#btnLogin").click(); });
+
+// ---------- mi cuenta ----------
+$("#btnCuenta").onclick = () => { $("#cActual").value = ""; $("#cNueva").value = ""; mostrar("#cMsg", "", ""); $("#dlgCuenta").showModal(); };
+$("#btnCerrarDlg").onclick = () => $("#dlgCuenta").close();
+$("#btnCambiar").onclick = async () => {
+  try {
+    const d = await api("/me/password", {method: "PUT", json: {actual: $("#cActual").value, nueva: $("#cNueva").value}});
+    mostrar("#cMsg", "ok", d.mensaje); $("#cActual").value = ""; $("#cNueva").value = "";
+  } catch (e) { mostrarError("#cMsg", e); }
+};
+
+// ---------- formulario y ejemplos ----------
+const EJEMPLOS = [
+  {n: "DCA · Tres fertilizantes (hay diferencias)", d: "dca", f: [["A", "23, 25, 21, 24"], ["B", "30, 28, 32, 29"], ["C", "22, 24, 23, 21, 25"]]},
+  {n: "DCA · Cuatro dietas (grupos mixtos de Tukey)", d: "dca", f: [["D1", "10, 11, 10.5, 10.2"], ["D2", "10.8, 11.4, 10.9, 11.1"], ["D3", "14, 15, 14.5, 14.8"], ["D4", "10.3, 10.9, 10.6, 10.4"]]},
+  {n: "DCA · Sin diferencias entre tratamientos", d: "dca", f: [["Control", "12.1, 11.8, 12.5, 12.0"], ["T1", "12.3, 11.9, 12.2, 12.4"], ["T2", "12.0, 12.6, 11.7, 12.2"]]},
+  {n: "DCA · Varianzas muy distintas (incumple supuestos)", d: "dca", f: [["A", "10.1, 10.3, 9.9, 10.2, 10.0"], ["B", "8, 14, 5, 19, 10"], ["C", "11.2, 11.0, 11.5, 11.1, 11.3"]]},
+  {n: "DBCA · Tres variedades en cuatro parcelas", d: "dbca", b: "B1, B2, B3, B4", f: [["A", "12.1, 14.3, 13.2, 15.0"], ["B", "14.8, 16.9, 15.5, 17.7"], ["C", "11.0, 13.1, 12.4, 14.2"]]},
+  {n: "DBCA · Bloques muy distintos, variedades iguales", d: "dbca", b: "Norte, Centro, Sur, Este", f: [["V1", "20.1, 25.3, 30.2, 35.0"], ["V2", "20.8, 25.0, 31.1, 34.2"], ["V3", "19.5, 26.1, 29.4, 35.9"]]}
+];
+$("#ejemplos").innerHTML = EJEMPLOS.map((e, i) => `<option value="${i}">${esc(e.n)}</option>`).join("");
+function agregarFila(n = "", v = "") {
+  const d = document.createElement("div"); d.className = "row";
+  d.innerHTML = `<input aria-label="Nombre del tratamiento" placeholder="Nombre" value="${esc(n)}"><input aria-label="Valores" placeholder="Valores separados por coma" value="${esc(v)}"><button class="del sm" type="button">Quitar</button>`;
+  d.querySelector("button").onclick = () => d.remove();
+  $("#filas").appendChild(d);
+}
+function ponerDiseno(d) {
+  diseno = d; document.querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x.dataset.d === d));
+  $("#bloquesBox").classList.toggle("hidden", d !== "dbca");
+  $("#ayuda").textContent = d === "dbca" ? "Una observación por bloque, en el mismo orden. Todos los tratamientos deben tener la misma cantidad de valores."
+                                         : "Repeticiones de cada tratamiento (mínimo 2). Pueden ser desiguales.";
+}
+function usarEjemplo(i) {
+  const e = EJEMPLOS[i]; ponerDiseno(e.d); $("#ejemplos").value = i; $("#bloques").value = e.b || "";
+  $("#filas").innerHTML = ""; e.f.forEach(([n, v]) => agregarFila(n, v)); $("#resultado").innerHTML = ""; mostrar("#anMsg", "", "");
+}
+document.querySelectorAll(".opt").forEach(b => b.onclick = () => usarEjemplo(EJEMPLOS.findIndex(e => e.d === b.dataset.d)));
+$("#ejemplos").onchange = e => usarEjemplo(+e.target.value);
+$("#btnEj").onclick = () => usarEjemplo(+$("#ejemplos").value);
+$("#btnAdd").onclick = () => agregarFila();
+$("#btnPegar").onclick = () => {
+  const filas = $("#pegar").value.split(/\r?\n/).map(l => l.split(/\t|;/).map(s => s.trim()).filter(Boolean)).filter(a => a.length > 1);
+  if (!filas.length) return mostrar("#anMsg", "err", "No se encontraron filas con nombre y valores");
+  $("#filas").innerHTML = ""; mostrar("#anMsg", "", "");
+  filas.forEach(a => agregarFila(a[0], a.slice(1).map(v => v.replace(",", ".")).join(", ")));
+};
+$("#btnRun").onclick = async () => {
+  const dbca = diseno === "dbca", tratamientos = [], errores = [];
+  document.querySelectorAll("#filas .row").forEach((f, i) => {
+    const [n, v] = f.querySelectorAll("input"), nums = v.value.split(/[,;\s]+/).filter(Boolean).map(Number), nombre = n.value.trim();
+    if (!nombre) errores.push({campo: `tratamiento ${i + 1}`, detalle: "Falta el nombre"});
+    if (!nums.length || nums.some(Number.isNaN)) errores.push({campo: `tratamiento ${i + 1}`, detalle: "Los valores deben ser números separados por coma"});
+    else if (!dbca && nums.length < 2) errores.push({campo: `tratamiento ${i + 1}`, detalle: "Se requieren al menos 2 repeticiones"});
+    tratamientos.push({nombre, valores: nums});
+  });
+  const nombres = tratamientos.map(t => t.nombre), alpha = parseFloat($("#alpha").value);
+  if (tratamientos.length < 2) errores.push({campo: "tratamientos", detalle: "Ingrese al menos 2 tratamientos"});
+  if (new Set(nombres).size !== nombres.length) errores.push({campo: "tratamientos", detalle: "Los nombres no pueden repetirse"});
+  if (!(alpha > 0 && alpha <= 0.25)) errores.push({campo: "alpha", detalle: "Debe estar entre 0 y 0.25"});
+  const cuerpo = {tratamientos, alpha};
+  if (dbca) {
+    const largos = new Set(tratamientos.map(t => t.valores.length));
+    if (largos.size > 1) errores.push({campo: "tratamientos", detalle: "Todos los tratamientos deben tener la misma cantidad de valores"});
+    else if ([...largos][0] < 2) errores.push({campo: "tratamientos", detalle: "Se requieren al menos 2 bloques"});
+    const bl = $("#bloques").value.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+    if (bl.length) { if (largos.size === 1 && bl.length !== [...largos][0]) errores.push({campo: "bloques", detalle: "La cantidad de bloques debe coincidir con los valores por tratamiento"}); cuerpo.bloques = bl; }
+  }
+  if (errores.length) { $("#resultado").innerHTML = ""; return mostrar("#anMsg", "err", "Revise los datos ingresados", errores); }
+  const b = $("#btnRun"); b.disabled = true; b.innerHTML = '<span class="spin"></span>Procesando…';
+  mostrar("#anMsg", "ok", "Procesando. Si el servidor llevaba un rato sin uso, la primera consulta puede demorar hasta un minuto.");
+  try {
+    const d = await api("/analisis/" + (dbca ? "dbca" : "dca"), {method: "POST", json: cuerpo});
+    mostrar("#anMsg", "ok", d.mensaje); mostrarResultado("#resultado", dbca ? "DBCA" : "DCA", d.resultados, d.resultados.id_analisis, d);
+    $("#resultado").scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (e) { $("#resultado").innerHTML = ""; mostrarError("#anMsg", e); }
+  finally { b.disabled = false; b.textContent = "Ejecutar análisis"; }
+};
+
+// ---------- resultados (solo presentación; los cálculos los hace el servidor) ----------
+function tabla(cab, filas, sig) {
+  return `<div class="wrap"><table><thead><tr>${cab.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+    filas.map((f, i) => `<tr class="${sig && sig(i) ? "sig" : ""}">${f.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>";
+}
+function grafico(d) {
+  if (d.some(x => x.media < 0)) return '<p class="hint">El gráfico de barras se omite cuando hay medias negativas.</p>';
+  const W = 560, H = 250, L = 42, B = 34, Tp = 30, max = Math.max(...d.map(x => x.media)) * 1.1 || 1, bw = (W - L - 8) / d.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Medias por tratamiento">`;
+  for (let i = 0; i <= 4; i++) { const y = Tp + (H - Tp - B) * (1 - i / 4); s += `<line x1="${L}" x2="${W - 6}" y1="${y}" y2="${y}" class="gr"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" class="ax">${(max * i / 4).toFixed(1)}</text>`; }
+  d.forEach((x, i) => {
+    const h = (H - Tp - B) * x.media / max, w = bw * .62, xx = L + i * bw + bw * .19, y = H - B - h;
+    s += `<rect class="bar" x="${xx}" y="${y}" width="${w}" height="${h}" rx="8" fill="${COL[i % COL.length]}"><title>${esc(x.tratamiento)}: ${x.media}</title></rect>
+      <text x="${xx + w / 2}" y="${y - 6}" text-anchor="middle" class="val">${fmt(x.media, 2)}</text>
+      ${x.grupo ? `<text x="${xx + w / 2}" y="${y - 22}" text-anchor="middle" class="let">${esc(x.grupo)}</text>` : ""}
+      <text x="${xx + w / 2}" y="${H - 14}" text-anchor="middle" class="ax">${esc(x.tratamiento)}</text>`;
+  });
+  return s + "</svg>" + (d[0].grupo ? '<p class="hint">Las letras sobre las barras son los grupos de Tukey: barras con la misma letra no difieren significativamente.</p>' : "");
+}
+function boxplot(d) {
+  const W = 560, H = 250, L = 42, B = 34, Tp = 16, lo = Math.min(...d.map(x => x.minimo)), hi = Math.max(...d.map(x => x.maximo)), pad = (hi - lo) * .1 || 1, a = lo - pad, b = hi + pad, bw = (W - L - 8) / d.length;
+  const Y = v => Tp + (H - Tp - B) * (1 - (v - a) / (b - a));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Diagrama de cajas por tratamiento">`;
+  for (let i = 0; i <= 4; i++) { const v = a + (b - a) * i / 4; s += `<line x1="${L}" x2="${W - 6}" y1="${Y(v)}" y2="${Y(v)}" class="gr"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v.toFixed(1)}</text>`; }
+  d.forEach((x, i) => {
+    const c = COL[i % COL.length], cx = L + i * bw + bw / 2, w = bw * .5;
+    s += `<g><title>${esc(x.tratamiento)}: mín ${x.minimo}, Q1 ${x.q1}, mediana ${x.mediana}, Q3 ${x.q3}, máx ${x.maximo}, media ${x.media}</title>
+      <line x1="${cx}" x2="${cx}" y1="${Y(x.maximo)}" y2="${Y(x.minimo)}" stroke="${c}" stroke-width="2"/>
+      <line x1="${cx - w / 4}" x2="${cx + w / 4}" y1="${Y(x.maximo)}" y2="${Y(x.maximo)}" stroke="${c}" stroke-width="2"/><line x1="${cx - w / 4}" x2="${cx + w / 4}" y1="${Y(x.minimo)}" y2="${Y(x.minimo)}" stroke="${c}" stroke-width="2"/>
+      <rect class="box" x="${cx - w / 2}" y="${Y(x.q3)}" width="${w}" height="${Math.max(Y(x.q1) - Y(x.q3), 1)}" rx="4" fill="${c}" stroke="${c}"/>
+      <line x1="${cx - w / 2}" x2="${cx + w / 2}" y1="${Y(x.mediana)}" y2="${Y(x.mediana)}" stroke="${c}" stroke-width="3"/>
+      <circle cx="${cx}" cy="${Y(x.media)}" r="4" fill="#fff" stroke="${c}" stroke-width="2"/></g>
+      <text x="${cx}" y="${H - 14}" text-anchor="middle" class="ax">${esc(x.tratamiento)}</text>`;
+  });
+  return s + '</svg><p class="hint">Caja: de Q1 a Q3. Línea gruesa: mediana. Círculo: media. Bigotes: mínimo y máximo.</p>';
+}
+function mostrarResultado(sel, tipo, r, id, raw) {
+  const el = $(sel), dca = tipo === "DCA", a = r.alpha ?? 0.05;
+  const F = dca ? r.F : r.F_tratamientos, p = dca ? r.p_valor : r.p_valor_tratamientos, sig = r.significativo ?? p < a;
+  const nuevo = !!r.descriptivos, vacio = '<p class="hint">Este análisis se guardó con una versión anterior y no incluye este apartado. Ejecútelo de nuevo para obtenerlo.</p>';
+  const anova = dca
+    ? [["Tratamientos", r.gl_tr, fmt(r.sctr), fmt(r.cmtr), fmt(r.F), fmtP(r.p_valor)], ["Error", r.gl_e, fmt(r.sce), fmt(r.cme), "", ""], ["Total", r.gl_t, fmt(r.sct), "", "", ""]]
+    : [["Tratamientos", r.gl_tr, fmt(r.sctr), fmt(r.cmtr), fmt(r.F_tratamientos), fmtP(r.p_valor_tratamientos)], ["Bloques", r.gl_b, fmt(r.scb), fmt(r.cmb), fmt(r.F_bloques), fmtP(r.p_valor_bloques)],
+       ["Error", r.gl_e, fmt(r.sce), fmt(r.cme), "", ""], ["Total", r.gl_t, fmt(r.sct), "", "", ""]];
+  const pv = dca ? [p] : [r.p_valor_tratamientos, r.p_valor_bloques];
+  const concl = r.conclusion || (sig ? "Se rechaza H0: hay diferencias significativas." : "No se rechaza H0: no hay evidencia de diferencias.");
+  const kp = [["F", fmt(F, 3), "F"], ["p-valor", fmtP(p), "p-valor"], ["R²", fmt(r.r_cuadrado, 3), "R²"], ["CV", r.coeficiente_variacion == null ? "–" : fmt(r.coeficiente_variacion, 2) + " %", "CV"]];
+  if (r.eficiencia_relativa != null) kp.push(["ER", fmt(r.eficiencia_relativa, 2), "ER"]);
+  const caja = nuevo && r.descriptivos[0].q1 != null;
+  const P = {
+    resumen: `<div class="banner ${sig ? "sig" : ""}">${esc(concl)}</div>
+      ${r.interpretacion ? `<h3>¿Qué significa esto?</h3><ul class="interp">${r.interpretacion.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      <div class="kpis">${kp.map(k => `<div class="kpi"><small>${T(k[2])}</small><b>${esc(k[1])}</b></div>`).join("")}</div>
+      ${nuevo ? "<h3>Media por tratamiento</h3>" + grafico(r.descriptivos) : vacio}`,
+    anova: "<h3>Tabla ANOVA</h3>" + tabla(["Fuente de variación", T("GL"), T("SC"), T("CM"), T("F"), T("p-valor")], anova.map(f => f.map(esc)),
+      i => (dca ? i === 0 : i < 2) && pv[i] != null && pv[i] < a) + `<p class="hint">Filas resaltadas: efecto significativo con ${T("α")} = ${a}. ${T("F")} crítico = ${fmt(r.f_critico)}.</p>`,
+    medias: nuevo ? "<h3>Estadísticos por tratamiento</h3>" + tabla(["Tratamiento", T("n"), "Media", T("Desv. est."), "Mín.", caja ? T("Q1") : "", caja ? T("Mediana") : "", caja ? T("Q3") : "", "Máx.", T("Grupo")].filter((h, i) => caja || ![5, 6, 7].includes(i)),
+        r.descriptivos.map(d => [esc(d.tratamiento), d.n, fmt(d.media), fmt(d.desv_est), fmt(d.minimo), ...(caja ? [fmt(d.q1), fmt(d.mediana), fmt(d.q3)] : []), fmt(d.maximo), d.grupo ? `<span class="pill g">${esc(d.grupo)}</span>` : "–"])) +
+      (caja ? "<h3>Dispersión de los datos</h3>" + boxplot(r.descriptivos) : "") +
+      (r.medias_bloques ? "<h3>Media por bloque</h3>" + tabla(["Bloque", "Media"], r.medias_bloques.map(m => [esc(m.bloque), fmt(m.media)])) : "") : vacio,
+    supuestos: nuevo ? "<h3>Verificación de supuestos</h3>" + tabla(["Prueba", "Estadístico", "p-valor", "¿Se cumple?"], Object.values(r.supuestos).map(s => [esc(s.prueba), fmt(s.estadistico), fmtP(s.p_valor), pill(s.cumple)])) +
+      `<p class="hint">Si un supuesto no se cumple, interprete el ANOVA con cautela. Más en el glosario: ${T("Shapiro-Wilk")}, ${T("Levene")}.</p>` : vacio,
+    tukey: nuevo ? `<h3>Comparaciones de ${T("Tukey")}</h3>` + tabla(["Comparación", "Diferencia", T("EE"), T("q"), T("p-valor"), T("HSD"), "¿Difieren?"],
+      r.comparaciones_tukey.map(c => [esc(c.comparacion), fmt(c.diferencia), fmt(c.error_estandar), fmt(c.q), fmtP(c.p_valor), fmt(c.hsd), pill(c.significativo)]), i => r.comparaciones_tukey[i].significativo) +
+      (sig ? "" : '<p class="hint">El ANOVA no fue significativo: estas comparaciones son solo informativas.</p>') : vacio,
+    asistente: id ? `<h3>Asistente estadístico (IA)</h3><p class="hint">Haga preguntas sobre estos resultados. El asistente solo explica, no recalcula, y puede equivocarse: compare siempre con las tablas.</p>
+      <div class="chips">${["¿Qué significa el p-valor?", "Explícame la prueba de Tukey", "¿Se cumplen los supuestos?", "Redacta una conclusión para mi informe"].map(q => `<button class="sec sm" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <div class="chat-log" aria-live="polite"></div>
+      <div class="chat-box"><textarea class="chat-in" rows="2" maxlength="2000" placeholder="Escriba su pregunta…" aria-label="Pregunta al asistente"></textarea><button class="chat-send">Enviar</button></div>` : '<p class="hint">El asistente estará disponible cuando el análisis esté guardado. Ejecútelo primero.</p>',
+    glosario: "<h3>Glosario</h3>" + glosario(),
+    json: `<h3>Respuesta JSON de la API</h3><p class="hint">Esto es exactamente lo que devolvió el servidor; la página solo lo presenta.</p><pre>${esc(JSON.stringify(raw, null, 2))}</pre>`
+  };
+  const nom = {resumen: "Resumen", anova: "ANOVA", medias: "Medias", supuestos: "Supuestos", tukey: "Tukey", asistente: "Asistente", glosario: "Glosario", json: "{ } JSON"};
+  el.innerHTML = `<div class="card ${dca ? "" : "v"} res"><div class="actions noprint" style="margin:0 0 .8rem;justify-content:space-between"><h2 style="margin:0">Resultados ${tipo}${id ? " · análisis n.º " + esc(id) : ""}</h2>
+    <span><button class="sec sm" data-act="xlsx">Descargar Excel</button> <button class="sec sm" data-act="print">Imprimir / PDF</button></span></div>
+    <div class="st">${Object.keys(P).map((k, i) => `<button data-p="${k}" class="${i ? "" : "on"}">${nom[k]}</button>`).join("")}</div>
+    ${Object.entries(P).map(([k, h], i) => `<div class="sp ${i ? "" : "on"}" data-p="${k}">${h}</div>`).join("")}</div>`;
+  el.firstElementChild.__d = {tipo, r, id};
+}
+document.addEventListener("click", e => {
+  const res = e.target.closest(".res"); if (!res) return;
+  const sub = e.target.closest(".st button");
+  if (sub) { res.querySelectorAll(".st button").forEach(b => b.classList.toggle("on", b === sub)); res.querySelectorAll(".sp").forEach(p => p.classList.toggle("on", p.dataset.p === sub.dataset.p)); }
+  const act = e.target.dataset.act;
+  if (act === "print") window.print();
+  if (act === "xlsx") descargarExcel(res.__d.id, e.target);
+});
+async function descargarExcel(id, btn) {
+  if (!id) return;
+  const txt = btn.textContent; btn.disabled = true; btn.textContent = "Generando…";
+  try {
+    const r = await fetch("/analisis/" + id + "/excel", {headers: {Authorization: "Bearer " + token}});
+    if (!r.ok) throw (await r.json().catch(() => ({mensaje: "No se pudo generar el archivo"})));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob()); a.download = `analisis_${id}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
+  } catch (e) { alert(e.mensaje || "No se pudo descargar el archivo"); }
+  finally { btn.disabled = false; btn.textContent = txt; }
+}
+
+// ---------- historial con filtros ----------
+async function cargarHistorial() {
+  mostrar("#histMsg", "", ""); $("#histDetalle").innerHTML = "";
+  try { hist = (await api("/analisis")).resultados; pintarHistorial(); } catch (e) { mostrarError("#histMsg", e); }
+}
+function pintarHistorial() {
+  const t = $("#fTipo").value, u = $("#fUser").value.trim().toLowerCase(), d1 = $("#fDesde").value, d2 = $("#fHasta").value;
+  const items = hist.filter(a => {
+    const f = fecha(a.fecha_ejecucion), dia = f ? f.toLocaleDateString("en-CA") : "";
+    return (!t || a.tipo === t) && (!u || a.usuario.toLowerCase().includes(u)) && (!d1 || dia >= d1) && (!d2 || dia <= d2);
+  });
+  if (!items.length) { $("#histTabla").innerHTML = `<p class="hint">${hist.length ? "Ningún análisis coincide con los filtros." : "Aún no hay análisis. Ejecute uno en “Nuevo análisis”."}</p>`; return; }
+  $("#histTabla").innerHTML = "<table><thead><tr><th>ID</th><th>Tipo</th><th>Usuario</th><th>Fecha</th><th>p-valor</th><th>¿Significativo?</th><th></th></tr></thead><tbody>" +
+    items.map(a => `<tr><td>${a.id}</td><td>${esc(a.tipo)}</td><td>${esc(a.usuario)}</td><td>${esc(fecha(a.fecha_ejecucion)?.toLocaleString())}</td><td>${fmtP(a.p_valor)}</td><td>${pill(a.significativo)}</td>
+      <td><button class="sec sm" data-ver="${a.id}">Ver</button> <button class="del sm" data-del="${a.id}">Eliminar</button></td></tr>`).join("") + "</tbody></table>";
+  $("#histTabla").querySelectorAll("[data-ver]").forEach(b => b.onclick = async () => {
+    try { const d = await api("/analisis/" + b.dataset.ver), x = d.resultados; mostrarResultado("#histDetalle", x.tipo, {...x.resultados, alpha: x.resultados.alpha ?? x.parametros.alpha}, x.id, d); $("#histDetalle").scrollIntoView({behavior: "smooth"}); }
+    catch (e) { mostrarError("#histMsg", e); }
+  });
+  $("#histTabla").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("¿Eliminar el análisis n.º " + b.dataset.del + "?")) return;
+    try { await api("/analisis/" + b.dataset.del, {method: "DELETE"}); cargarHistorial(); } catch (e) { mostrarError("#histMsg", e); }
+  });
+}
+["fTipo", "fUser", "fDesde", "fHasta"].forEach(id => $("#" + id).addEventListener("input", pintarHistorial));
+
+// ---------- administración ----------
+async function cargarPanel() {
+  try {
+    const s = (await api("/estadisticas")).resultados, max = Math.max(...s.por_usuario.map(x => x.analisis), 1);
+    $("#panel").innerHTML = [["Usuarios", s.usuarios], ["Activos", s.usuarios_activos], ["Análisis", s.analisis], ["DCA / DBCA", `${s.por_tipo.DCA || 0} / ${s.por_tipo.DBCA || 0}`]]
+      .map(([t, v]) => `<div class="stat"><small>${t}</small><b>${esc(v)}</b></div>`).join("");
+    $("#panelTop").innerHTML = s.por_usuario.length ? "<h3>Usuarios con más análisis</h3>" + s.por_usuario.map((x, i) =>
+      `<div style="display:flex;align-items:center;gap:.6rem;margin:.3rem 0"><span style="width:110px">${esc(x.usuario)}</span><div style="flex:1;background:var(--soft);border-radius:999px"><div style="width:${x.analisis / max * 100}%;background:${COL[i % COL.length]};border-radius:999px;padding:.1rem .6rem;color:#fff;font-weight:800;font-size:.8rem;min-width:2rem">${x.analisis}</div></div></div>`).join("") : "";
+  } catch (e) { mostrarError("#admMsg", e); }
+}
+async function cargarUsuarios() {
+  if (!user || user.rol !== "administrador") return;
+  try {
+    const d = await api("/usuarios");
+    $("#usrTabla").innerHTML = "<table><thead><tr><th>ID</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>" +
+      d.resultados.map(u => { const yo = u.id === user.id; return `<tr><td>${u.id}</td><td>${esc(u.username)}</td>
+        <td><select data-rol="${u.id}" ${yo ? "disabled" : ""} aria-label="Rol de ${esc(u.username)}" style="padding:.2rem .4rem;width:auto"><option ${u.rol === "usuario" ? "selected" : ""}>usuario</option><option ${u.rol === "administrador" ? "selected" : ""}>administrador</option></select></td>
+        <td>${u.activo ? '<span class="pill si">activo</span>' : '<span class="pill no">inactivo</span>'}</td>
+        <td>${yo ? "" : `<button class="sec sm" data-tog="${u.id}" data-act="${u.activo}">${u.activo ? "Desactivar" : "Activar"}</button> <button class="sec sm" data-pw="${u.id}" data-nom="${esc(u.username)}">Restablecer clave</button> <button class="del sm" data-del="${u.id}">Eliminar</button>`}</td></tr>`; }).join("") + "</tbody></table>";
+    const q = s => $("#usrTabla").querySelectorAll(s), act = async (id, json) => { try { await api("/usuarios/" + id, {method: "PUT", json}); mostrar("#admMsg", "ok", "Cambio guardado"); cargarUsuarios(); } catch (e) { mostrarError("#admMsg", e); cargarUsuarios(); } };
+    q("[data-rol]").forEach(s => s.onchange = () => act(s.dataset.rol, {rol: s.value}));
+    q("[data-tog]").forEach(b => b.onclick = () => act(b.dataset.tog, {activo: b.dataset.act !== "true"}));
+    q("[data-pw]").forEach(b => b.onclick = () => { const n = prompt(`Nueva contraseña para ${b.dataset.nom} (mínimo 8 caracteres):`); if (n) act(b.dataset.pw, {password: n}); });
+    q("[data-del]").forEach(b => b.onclick = async () => {
+      if (!confirm("¿Eliminar el usuario y todos sus análisis?")) return;
+      try { await api("/usuarios/" + b.dataset.del, {method: "DELETE"}); cargarUsuarios(); cargarPanel(); } catch (e) { mostrarError("#admMsg", e); }
+    });
+  } catch (e) { mostrarError("#admMsg", e); }
+}
+$("#btnCrearU").onclick = async () => {
+  try {
+    const d = await api("/usuarios", {method: "POST", json: {username: $("#nUser").value.trim(), password: $("#nPass").value, rol: $("#nRol").value}});
+    mostrar("#admMsg", "ok", d.mensaje); $("#nUser").value = ""; $("#nPass").value = ""; cargarUsuarios(); cargarPanel();
+  } catch (e) { mostrarError("#admMsg", e); }
+};
+
+// ---------- subir archivo (arrastrar o elegir) ----------
+async function subirArchivo(f) {
+  if (!f) return;
+  if (f.size > 1024 * 1024) return mostrar("#anMsg", "err", "El archivo supera el máximo de 1 MB");
+  const fd = new FormData(); fd.append("archivo", f);
+  $("#drop").classList.add("busy"); mostrar("#anMsg", "ok", "Leyendo el archivo…");
+  try {
+    const r = (await api("/archivos/leer", {method: "POST", form: fd})).resultados;
+    $("#filas").innerHTML = ""; r.tratamientos.forEach(t => agregarFila(t.nombre, t.valores.join(", ")));
+    const nv = r.tratamientos[0].valores.length;
+    $("#bloques").value = (diseno === "dbca" && r.bloques && r.bloques.length === nv) ? r.bloques.join(", ") : "";
+    $("#resultado").innerHTML = "";
+    mostrar("#anMsg", "ok", `Archivo «${f.name}» cargado: ${r.tratamientos.length} tratamientos. Revise los datos y pulse «Ejecutar análisis».`);
+  } catch (e) { mostrarError("#anMsg", e); }
+  finally { $("#drop").classList.remove("busy"); $("#archivo").value = ""; }
+}
+const drop = $("#drop");
+drop.onclick = () => $("#archivo").click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#archivo").click(); } };
+$("#archivo").onchange = e => subirArchivo(e.target.files[0]);
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => subirArchivo(e.dataTransfer.files[0]));
+$("#btnPlantilla").onclick = e => {
+  e.preventDefault();
+  const dbca = diseno === "dbca", cab = dbca ? "Tratamiento;B1;B2;B3;B4" : "Tratamiento;R1;R2;R3;R4";
+  const filas = dbca ? ["A;12,1;14,3;13,2;15,0", "B;14,8;16,9;15,5;17,7", "C;11,0;13,1;12,4;14,2"] : ["A;23;25;21;24", "B;30;28;32;29", "C;22;24;23;21"];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + [cab, ...filas].join("\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = `plantilla_${diseno}.csv`; a.click(); URL.revokeObjectURL(a.href);
+};
+
+// ---------- asistente de IA: conversar sobre los resultados ----------
+const fmtIA = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+async function chatEnviar(res) {
+  const inp = res.querySelector(".chat-in"), log = res.querySelector(".chat-log"), p = inp.value.trim();
+  if (!p || res.__busy) return;
+  res.__chat = res.__chat || []; res.__busy = true; inp.value = "";
+  const add = (rol, txt, cls = "") => { const d = document.createElement("div"); d.className = `msgc ${rol} ${cls}`; d.innerHTML = fmtIA(txt); log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+  add("usuario", p); const w = add("asistente", "Pensando…", "wait");
+  try {
+    const d = await api("/ia/conversar", {method: "POST", json: {analisis_id: res.__d.id, pregunta: p, historial: res.__chat.slice(-10)}});
+    const r = d.resultados.respuesta; res.__chat.push({rol: "usuario", contenido: p}, {rol: "asistente", contenido: r});
+    w.className = "msgc asistente"; w.innerHTML = fmtIA(r);
+  } catch (e) { w.className = "msgc asistente err"; w.textContent = e.mensaje || "No se pudo obtener respuesta"; }
+  finally { res.__busy = false; log.scrollTop = log.scrollHeight; }
+}
+document.addEventListener("click", e => {
+  const res = e.target.closest(".res"); if (!res || !res.querySelector(".chat-in")) return;
+  if (e.target.dataset.q) { res.querySelector(".chat-in").value = e.target.dataset.q; chatEnviar(res); }
+  if (e.target.classList.contains("chat-send")) chatEnviar(res);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && e.target.classList && e.target.classList.contains("chat-in")) { e.preventDefault(); chatEnviar(e.target.closest(".res")); }
+});
+
+// ---------- asistente de IA: leer un documento ----------
+// ---------- adaptador: respuesta de POST /documentos/analizar -> formato de la página ----------
+const RUTA_DOCUMENTOS = "/documentos/analizar";  // endpoint de documentos del servidor
+const CAMPO_ARCHIVO = "archivo";                 // nombre del campo de archivo que muestra Swagger en ese endpoint
+const aTextos = x => x == null ? [] : (Array.isArray(x) ? x : [x]).map(i => typeof i === "string" ? i : (i && (i.campo || i.detalle || i.mensaje)) ? [i.campo, i.detalle || i.mensaje].filter(Boolean).join(": ") : JSON.stringify(i));
+function adaptarPropuesta(r) {
+  const x = r.extraccion || {}, e = r.entrada_sugerida || {}, v = r.validacion || {};
+  const bloques = e.bloques && e.bloques.length ? e.bloques : (x.bloques && x.bloques.length ? x.bloques : null);
+  return {
+    diseno_sugerido: x.diseno_sugerido || v.diseno || "INDETERMINADO",
+    contexto: {titulo: x.titulo, objetivo: x.objetivo, variable_respuesta: x.variable_respuesta, unidad_medida: x.unidad_medida, informacion_adicional: x.informacion_adicional || []},
+    datos: {tratamientos: e.tratamientos || [], bloques},
+    datos_completos: !!x.datos_completos,
+    advertencias: aTextos(x.advertencias),
+    validacion: v.valido === false ? (aTextos(v.errores || v.error || v.detalle || v.mensaje).length ? aTextos(v.errores || v.error || v.detalle || v.mensaje) : ["Los datos no cumplen las reglas de validación"]) : [],
+    alpha: e.alpha
+  };
+}
+let propuestaIA = null;
+function renderPropuesta(r) {
+  const c = r.contexto || {}, t = r.datos.tratamientos, lis = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const aviso = [...(r.validacion || []).map(x => "Para ejecutar: " + x), ...(r.advertencias || [])];
+  return `<div class="card v" style="margin-top:1rem"><h3 style="margin-top:0">Datos que encontró la IA (revíselos antes de usarlos)</h3>
+    <p><b>Diseño sugerido:</b> <span class="pill g">${esc(r.diseno_sugerido)}</span> ${r.datos_completos ? '<span class="pill si">datos completos</span>' : '<span class="pill no">datos incompletos o por verificar</span>'}</p>
+    ${c.titulo ? `<p><b>Título:</b> ${esc(c.titulo)}</p>` : ""}${c.objetivo ? `<p><b>Objetivo:</b> ${esc(c.objetivo)}</p>` : ""}
+    ${c.variable_respuesta ? `<p><b>Variable medida:</b> ${esc(c.variable_respuesta)}${c.unidad_medida ? " (" + esc(c.unidad_medida) + ")" : ""}</p>` : ""}
+    ${aviso.length ? `<div class="warn"><b>Revise:</b>${lis(aviso)}</div>` : ""}
+    ${(c.informacion_adicional || []).length ? `<p class="hint"><b>Otros datos del documento:</b></p>${lis(c.informacion_adicional)}` : ""}
+    <h3>Datos detectados</h3>${t.length ? tabla(["Tratamiento", "Valores"], t.map(x => [esc(x.nombre), esc(x.valores.join(", "))])) : '<p class="hint">No se detectaron datos numéricos.</p>'}
+    ${r.datos.bloques ? `<p class="hint">Bloques: ${esc(r.datos.bloques.join(", "))}</p>` : ""}
+    <div class="grid2"><div><label for="iaDiseno">Diseño con el que se cargarán los datos</label><select id="iaDiseno"><option value="dca">DCA</option><option value="dbca">DBCA</option></select></div></div>
+    <p class="hint">Cargar los datos solo llena la tabla: nada se calcula hasta que pulse «Ejecutar análisis».</p>
+    <div class="actions"><button id="btnUsarIA" ${t.length ? "" : "disabled"}>Usar estos datos</button><button class="sec" id="btnDescartarIA">Descartar</button></div></div>`;
+}
+async function subirIA(f) {
+  if (!f) return;
+  if (!$("#iaOk").checked) return mostrar("#iaMsg", "err", "Marque la casilla de consentimiento antes de subir el documento.");
+  if (f.size > 5 * 1024 * 1024) return mostrar("#iaMsg", "err", "El documento supera el máximo de 5 MB");
+  const fd = new FormData(); fd.append(CAMPO_ARCHIVO, f);
+  $("#dropIA").classList.add("busy"); $("#iaPanel").innerHTML = ""; mostrar("#iaMsg", "ok", "Leyendo el documento con IA. Puede demorar unos segundos.");
+  try {
+    propuestaIA = adaptarPropuesta((await api(RUTA_DOCUMENTOS, {method: "POST", form: fd})).resultados);
+    mostrar("#iaMsg", "", ""); $("#iaPanel").innerHTML = renderPropuesta(propuestaIA);
+    $("#iaDiseno").value = propuestaIA.diseno_sugerido === "DBCA" ? "dbca" : propuestaIA.diseno_sugerido === "DCA" ? "dca" : diseno;
+    $("#btnDescartarIA").onclick = () => { $("#iaPanel").innerHTML = ""; propuestaIA = null; };
+    $("#btnUsarIA").onclick = () => {
+      const r = propuestaIA, d = $("#iaDiseno").value; ponerDiseno(d); $("#filas").innerHTML = "";
+      r.datos.tratamientos.forEach(t => agregarFila(t.nombre, t.valores.join(", ")));
+      $("#bloques").value = d === "dbca" && r.datos.bloques ? r.datos.bloques.join(", ") : "";
+      if (r.alpha > 0 && r.alpha <= 0.25) $("#alpha").value = r.alpha;
+      $("#resultado").innerHTML = ""; $("#iaPanel").innerHTML = "";
+      mostrar("#anMsg", "ok", "Datos cargados desde el documento. Verifíquelos y pulse «Ejecutar análisis».");
+      $("#anForm").scrollIntoView({behavior: "smooth"});
+    };
+  } catch (e) { mostrarError("#iaMsg", e); }
+  finally { $("#dropIA").classList.remove("busy"); $("#archivoIA").value = ""; }
+}
+const dropIA = $("#dropIA");
+dropIA.onclick = () => $("#archivoIA").click();
+dropIA.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#archivoIA").click(); } };
+$("#archivoIA").onchange = e => subirIA(e.target.files[0]);
+["dragenter", "dragover"].forEach(ev => dropIA.addEventListener(ev, e => { e.preventDefault(); dropIA.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => dropIA.addEventListener(ev, e => { e.preventDefault(); dropIA.classList.remove("over"); }));
+dropIA.addEventListener("drop", e => subirIA(e.dataTransfer.files[0]));
+
+usarEjemplo(0);
+vista();
+</script>
+</body>
+</html>
