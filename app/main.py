@@ -868,11 +868,13 @@ def analizar_documento_api(
             str(e),
         )
 
-    # Analizar con Gemini
+        # Analizar con Gemini
     try:
         extraccion = analizar_documento(texto)
 
     except ErrorIA as e:
+        if "saturado" in str(e):
+            raise HTTPException(503, str(e)) from e
         raise HTTPException(
             502,
             "No se pudo completar el análisis con Gemini.",

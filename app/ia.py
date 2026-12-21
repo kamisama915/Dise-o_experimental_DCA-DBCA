@@ -2,6 +2,7 @@
 import os
 import json
 import logging
+import time
 
 from dotenv import load_dotenv
 from google import genai
@@ -15,6 +16,13 @@ load_dotenv()
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODELO = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODELOS_RESPALDO = [
+    m.strip()
+    for m in os.getenv("GEMINI_MODELOS_RESPALDO", "").split(",")
+    if m.strip()
+]
+REINTENTOS = 3
+ESPERAS = (2, 5, 10)  # segundos entre reintentos
 
 logger = logging.getLogger(__name__)
 
@@ -43,42 +51,72 @@ def obtener_cliente():
     return genai.Client(api_key=API_KEY, http_options={"timeout": 90_000})
 
 
+def _es_transitorio(error: Exception) -> bool:
+    """True si el fallo es temporal (sobrecarga, limite de cuota, timeout)."""
+    codigo = getattr(error, "status_code", None) or getattr(error, "code", None)
+    if codigo in (429, 500, 503, 504):
+        return True
+    texto = str(error).lower()
+    return any(
+        p in texto
+        for p in ("503", "429", "unavailable", "high demand", "timed out", "timeout")
+    )
+
+
 def consultar_gemini(prompt: str) -> str:
     """
     Envia un prompt a Gemini mediante Interactions API
-    y devuelve la respuesta textual.
+    con reintentos y modelos de respaldo.
     """
 
     if not prompt or not prompt.strip():
         raise ErrorIA("El contenido enviado a Gemini esta vacio.")
 
-    try:
-        cliente = obtener_cliente()
+    cliente = obtener_cliente()
+    modelos = [MODELO] + MODELOS_RESPALDO
+    ultimo_error = None
 
-        respuesta = cliente.interactions.create(
-            model=MODELO,
-            input=prompt
-        )
+    for modelo in modelos:
+        for intento in range(REINTENTOS):
+            try:
+                respuesta = cliente.interactions.create(
+                    model=modelo,
+                    input=prompt
+                )
 
-        texto = respuesta.output_text
+                texto = respuesta.output_text
 
-        if not texto:
-            raise ErrorIA(
-                "Gemini no devolvio una respuesta de texto."
-            )
+                if not texto:
+                    raise ErrorIA(
+                        "Gemini no devolvio una respuesta de texto."
+                    )
 
-        return texto.strip()
+                return texto.strip()
 
-    except ErrorIA:
-        raise
+            except ErrorIA:
+                raise
 
-    except Exception as error:
-        logger.exception("Error durante la comunicacion con Gemini")
+            except Exception as error:
+                ultimo_error = error
 
-        raise ErrorIA(
-            "No se pudo obtener una respuesta de Gemini. "
-            "Verifica la conexion, la clave API y la disponibilidad del modelo."
-        ) from error
+                if not _es_transitorio(error):
+                    logger.exception(
+                        "Error no recuperable con Gemini (%s)", modelo
+                    )
+                    break  # no tiene sentido reintentar con este modelo
+
+                logger.warning(
+                    "Gemini %s ocupado (intento %d/%d)",
+                    modelo, intento + 1, REINTENTOS
+                )
+
+                if intento < REINTENTOS - 1:
+                    time.sleep(ESPERAS[intento])
+
+    raise ErrorIA(
+        "Gemini esta saturado en este momento. "
+        "Intenta de nuevo en unos minutos."
+    ) from ultimo_error
 
 
 # ============================================================
